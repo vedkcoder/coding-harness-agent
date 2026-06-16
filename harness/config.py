@@ -35,6 +35,9 @@ class LLMSettings(BaseSettings):
 
     anthropic_max_tokens: int
     anthropic_thinking: dict = {"type": "adaptive"}
+    anthropic_api_key: str
+    openai_api_key: str
+    groq_api_key: str
 
 class ContextSettings(BaseSettings):
     # Context compression settings
