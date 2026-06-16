@@ -1,0 +1,17 @@
+.git
+.gitignore
+sessions/
+.chroma/
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+node_modules
+.venv
+*.egg-info
+dist/
+build/
+.pytest_cache
+.mypy_cache
+.ruff_cache

@@ -1,0 +1,9 @@
+{
+  "coordinator_provider": "anthropic",
+  "coordinator_model": "claude-opus-4-8",
+  "worker_provider": "anthropic",
+  "worker_model": "claude-sonnet-4-6",
+  "max_parallel_workers": 4,
+  "max_retries": 2,
+  "retry_backoff_seconds": 2.0
+}

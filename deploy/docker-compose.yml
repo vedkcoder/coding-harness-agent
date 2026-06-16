@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  harness:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../sessions:/app/sessions
+      - ../settings.json:/app/settings.json
+      - /var/run/docker.sock:/var/run/docker.sock  # for sandbox mode
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  langfuse:
+    image: langfuse/langfuse:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://langfuse:langfuse@langfuse-db/langfuse
+      - NEXTAUTH_SECRET=changeme
+      - SALT=changeme
+    depends_on:
+      - langfuse-db
+    profiles:
+      - tracing
+
+  langfuse-db:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=langfuse
+      - POSTGRES_PASSWORD=langfuse
+      - POSTGRES_DB=langfuse
+    volumes:
+      - langfuse-db-data:/var/lib/postgresql/data
+    profiles:
+      - tracing
+
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma-data:/chroma/chroma
+    profiles:
+      - rag
+
+volumes:
+  langfuse-db-data:
+  chroma-data:
