@@ -11,19 +11,11 @@ class Embedder:
     ) -> None:
         self.provider = provider or EMBED_PROVIDER
         self.model = model or EMBED_MODEL
-        self._embedder = self._build()
+        self._embedder = None
 
     def _build(self):
-        if self.provider == "openai":
-            from langchain_openai import OpenAIEmbeddings
-
-            return OpenAIEmbeddings(model=self.model)
-        if self.provider == "ollama":
-            from langchain_community.embeddings import OllamaEmbeddings
-
-            return OllamaEmbeddings(model=self.model)
-        raise ValueError(f"Unknown embedding provider: {self.provider!r}")
+        raise NotImplementedError("_build is not implemented yet")
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         """Embed a list of texts and return their vector representations."""
-        return self._embedder.embed_documents(texts)
+        raise NotImplementedError("embed is not implemented yet")

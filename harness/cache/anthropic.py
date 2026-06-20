@@ -10,15 +10,11 @@ class AnthropicCacheLayer(CacheLayer):
 
     def wrap_system(self, system_prompt: str) -> list[dict]:
         """Return system prompt blocks with cache_control on the last block."""
-        return [{"type": "text", "text": system_prompt, **_CACHE_CTRL}]
+        raise NotImplementedError("wrap_system is not implemented yet")
 
     def wrap_tools(self, tool_schemas: list[dict]) -> list[dict]:
         """Mark the last tool schema for caching (caches the full prefix up to it)."""
-        if not tool_schemas:
-            return tool_schemas
-        schemas = list(tool_schemas)
-        schemas[-1] = {**schemas[-1], **_CACHE_CTRL}
-        return schemas
+        raise NotImplementedError("wrap_tools is not implemented yet")
 
     def wrap_context(self, text: str, label: str) -> dict:
-        return {"type": "text", "text": f"## {label}\n\n{text}", **_CACHE_CTRL}
+        raise NotImplementedError("wrap_context is not implemented yet")

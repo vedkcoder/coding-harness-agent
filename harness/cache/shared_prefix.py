@@ -18,24 +18,16 @@ class SharedPrefixRegistry:
         tool_blocks: list[dict],
         context_block: dict | None = None,
     ) -> None:
-        with self._lock:
-            self._system_blocks = system_blocks
-            self._tool_blocks = tool_blocks
-            self._context_block = context_block
+        raise NotImplementedError("set is not implemented yet")
 
     def get(self) -> tuple[list[dict], list[dict], dict | None]:
-        with self._lock:
-            return self._system_blocks, self._tool_blocks, self._context_block
+        raise NotImplementedError("get is not implemented yet")
 
     def is_set(self) -> bool:
-        with self._lock:
-            return self._system_blocks is not None
+        raise NotImplementedError("is_set is not implemented yet")
 
     def clear(self) -> None:
-        with self._lock:
-            self._system_blocks = None
-            self._tool_blocks = None
-            self._context_block = None
+        raise NotImplementedError("clear is not implemented yet")
 
 
 shared_prefix_registry = SharedPrefixRegistry()

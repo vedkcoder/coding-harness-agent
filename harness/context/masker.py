@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-import json
-import os
-
 MASK_LIMITS: dict[str, int] = {
     "read_file": 4000,
     "bash": 3000,
@@ -16,26 +13,16 @@ _DEFAULT_LIMIT = 2000
 
 
 def _load_overrides() -> dict[str, int]:
-    raw = os.getenv("HARNESS_MASK_LIMITS", "")
-    if not raw:
-        return {}
-    try:
-        return {k: int(v) for k, v in json.loads(raw).items()}
-    except (json.JSONDecodeError, ValueError):
-        return {}
+    raise NotImplementedError("_load_overrides is not implemented yet")
 
 
 class ToolResultMasker:
     def __init__(self) -> None:
-        self._limits = {**MASK_LIMITS, **_load_overrides()}
+        self._limits: dict[str, int] = dict(MASK_LIMITS)
 
     def mask(self, tool_name: str, result: str) -> str:
         """Truncate result to per-tool character limit. Called immediately after tool_fn returns."""
-        limit = self._limits.get(tool_name, _DEFAULT_LIMIT)
-        if len(result) <= limit:
-            return result
-        remaining = len(result) - limit
-        return result[:limit] + f"\n[truncated — {remaining} chars remaining]"
+        raise NotImplementedError("mask is not implemented yet")
 
 
 masker = ToolResultMasker()

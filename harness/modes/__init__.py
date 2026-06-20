@@ -9,9 +9,7 @@ MODES: dict[str, AgentMode] = {
 
 
 def get_mode(name: str) -> AgentMode:
-    if name not in MODES:
-        raise ValueError(f"Unknown mode {name!r}. Available: {list(MODES)}")
-    return MODES[name]
+    raise NotImplementedError("get_mode is not implemented yet")
 
 
 __all__ = ["AgentMode", "CodeMode", "PlanMode", "MODES", "get_mode"]

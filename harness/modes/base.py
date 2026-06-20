@@ -4,8 +4,6 @@ from abc import ABC
 
 from langchain_core.tools import BaseTool
 
-_WRITE_TOOLS = {"write_file", "edit_file", "move_file", "delete_file"}
-
 
 class AgentMode(ABC):
     name: str = "base"
@@ -16,6 +14,4 @@ class AgentMode(ABC):
 
     def filter_tools(self, tools: list[BaseTool]) -> list[BaseTool]:
         """Strip write tools when write_allowed=False."""
-        if self.write_allowed:
-            return tools
-        return [t for t in tools if t.name not in _WRITE_TOOLS]
+        raise NotImplementedError("filter_tools is not implemented yet")

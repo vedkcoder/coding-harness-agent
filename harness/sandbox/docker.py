@@ -37,19 +37,16 @@ class DockerSandbox(SandboxBase):
 
     def start(self) -> None:
         """Pull image if needed and create the container (stub)."""
-        # TODO: implement with docker.from_env()
-        pass
+        raise NotImplementedError("start is not implemented yet")
 
     def stop(self) -> None:
         """Stop and remove the container (stub)."""
-        # TODO: container.stop(); container.remove()
-        pass
+        raise NotImplementedError("stop is not implemented yet")
 
     def is_running(self) -> bool:
         """Return True if container is in 'running' state (stub)."""
-        return False
+        raise NotImplementedError("is_running is not implemented yet")
 
     def exec(self, command: str, timeout: int = 120) -> str:
         """Run a command inside the container and return output (stub)."""
-        # TODO: container.exec_run(command, stream=False, demux=True)
-        return f"[sandbox stub] would run in {self.container_id}: {command}"
+        raise NotImplementedError("exec is not implemented yet")

@@ -31,69 +31,18 @@ class DAG:
 
     def topological_sort(self) -> list[list[str]]:
         """Return execution layers: nodes in the same layer can run in parallel."""
-        layers: list[list[str]] = []
-        completed: set[str] = set()
-        remaining = set(self.nodes)
-
-        while remaining:
-            layer = [
-                nid
-                for nid in remaining
-                if all(dep in completed for dep in self.nodes[nid].depends_on)
-            ]
-            if not layer:
-                break  # cycle or unresolvable dependency
-            layers.append(layer)
-            completed.update(layer)
-            remaining -= set(layer)
-
-        return layers
+        raise NotImplementedError("topological_sort is not implemented yet")
 
     def ready_nodes(self) -> list[str]:
-        completed = {
-            n for n, node in self.nodes.items() if node.status == NodeStatus.SUCCESS
-        }
-        return [
-            nid
-            for nid, node in self.nodes.items()
-            if node.status == NodeStatus.PENDING
-            and all(dep in completed for dep in node.depends_on)
-        ]
+        raise NotImplementedError("ready_nodes is not implemented yet")
 
     @classmethod
     def from_dict(cls, data: dict) -> "DAG":
-        nodes = {}
-        for n in data.get("nodes", []):
-            node = DAGNode(
-                id=n["id"],
-                task=n["task"],
-                mode=n.get("mode", "code"),
-                prompt_name=n.get("prompt_name", "coding_agent"),
-                tool_categories=n.get("tool_categories", []),
-                depends_on=n.get("depends_on", []),
-            )
-            nodes[node.id] = node
-        return cls(nodes)
+        raise NotImplementedError("from_dict is not implemented yet")
 
     @classmethod
     def from_yaml(cls, path: str) -> "DAG":
-        import yaml
-
-        with open(path) as f:
-            data = yaml.safe_load(f)
-        return cls.from_dict(data)
+        raise NotImplementedError("from_yaml is not implemented yet")
 
     def to_dict(self) -> dict:
-        return {
-            "nodes": [
-                {
-                    "id": n.id,
-                    "task": n.task,
-                    "mode": n.mode,
-                    "depends_on": n.depends_on,
-                    "status": n.status.value,
-                    "result": n.result[:200] if n.result else "",
-                }
-                for n in self.nodes.values()
-            ]
-        }
+        raise NotImplementedError("to_dict is not implemented yet")

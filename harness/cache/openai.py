@@ -9,10 +9,10 @@ class OpenAICacheLayer(CacheLayer):
     is_supported = True
 
     def wrap_system(self, system_prompt: str) -> list[dict]:
-        return [{"type": "text", "text": system_prompt}]
+        raise NotImplementedError("wrap_system is not implemented yet")
 
     def wrap_tools(self, tool_schemas: list[dict]) -> list[dict]:
-        return tool_schemas
+        raise NotImplementedError("wrap_tools is not implemented yet")
 
     def wrap_context(self, text: str, label: str) -> dict:
-        return {"type": "text", "text": f"## {label}\n\n{text}"}
+        raise NotImplementedError("wrap_context is not implemented yet")

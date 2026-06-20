@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import os
 
 
@@ -12,21 +11,12 @@ class VectorStore:
         self._col = None
 
     def _ensure(self) -> None:
-        if self._col is None:
-            import chromadb
-
-            self._client = chromadb.PersistentClient(path=self.persist_dir)
-            self._col = self._client.get_or_create_collection(self.collection)
+        raise NotImplementedError("_ensure is not implemented yet")
 
     def add(self, texts: list[str], metadatas: list[dict]) -> None:
         """Embed texts and upsert into the ChromaDB collection (stub)."""
-        self._ensure()
-        ids = [hashlib.md5(t.encode()).hexdigest() for t in texts]
-        self._col.upsert(documents=texts, metadatas=metadatas, ids=ids)
+        raise NotImplementedError("add is not implemented yet")
 
     def query(self, text: str, k: int = 5) -> list[str]:
         """Similarity search; return top-k chunk strings (stub)."""
-        self._ensure()
-        results = self._col.query(query_texts=[text], n_results=k)
-        docs = results.get("documents", [[]])[0]
-        return docs
+        raise NotImplementedError("query is not implemented yet")

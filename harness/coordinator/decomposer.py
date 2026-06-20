@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-import json
-import re
-
 from langchain_core.language_models import BaseChatModel
 
 from harness.coordinator.dag import DAG
@@ -35,26 +32,8 @@ class LLMDecomposer:
 
     def decompose(self, task: str) -> DAG:
         """Prompt the LLM to decompose a task into a DAG."""
-        prompt = _DECOMPOSE_PROMPT.format(task=task)
-        response = self._llm.invoke([{"role": "user", "content": prompt}])
-        raw = str(response.content)
-
-        # Extract JSON block
-        match = re.search(r"\{[\s\S]*\}", raw)
-        if not match:
-            # Fallback: single-node DAG
-            return DAG.from_dict(
-                {"nodes": [{"id": "a", "task": task, "mode": "code", "depends_on": []}]}
-            )
-
-        try:
-            data = json.loads(match.group())
-            return DAG.from_dict(data)
-        except (json.JSONDecodeError, KeyError):
-            return DAG.from_dict(
-                {"nodes": [{"id": "a", "task": task, "mode": "code", "depends_on": []}]}
-            )
+        raise NotImplementedError("decompose is not implemented yet")
 
     @staticmethod
     def from_yaml(path: str) -> DAG:
-        return DAG.from_yaml(path)
+        raise NotImplementedError("from_yaml is not implemented yet")

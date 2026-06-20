@@ -6,13 +6,7 @@ from harness.cache.shared_prefix import SharedPrefixRegistry, shared_prefix_regi
 
 
 def build_cache_layer(provider: str) -> CacheLayer:
-    match provider:
-        case "anthropic":
-            return AnthropicCacheLayer()
-        case "openai":
-            return OpenAICacheLayer()
-        case _:
-            return NoOpCacheLayer()
+    raise NotImplementedError("build_cache_layer is not implemented yet")
 
 
 __all__ = [
