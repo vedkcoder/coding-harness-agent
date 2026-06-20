@@ -1,5 +1,5 @@
 import subprocess
-
+import os
 from __future__ import annotations
 from itertools import islice
 from langchain_core.tools import tool
@@ -55,7 +55,6 @@ def read_file(path: str, start_line: int = 1, end_line: int | None = None) -> st
         with open(path, 'r', encoding='utf-8') as file:
             subset = islice(file, start_line, end_line)
 
-            file.close()
             return {
                 'success': True,
                 'error': '',
@@ -77,7 +76,22 @@ def write_file(path: str, content: str) -> str:
         path: Destination file path.
         content: Complete content to write.
     """
-    
+    try:
+        with open(path, 'w', encoding='utf-8') as file:
+            file.write(content) 
+
+        return {
+            'succcess': True,
+            'error': '',
+            'message': f'File written Succesfully at {path}'
+        }
+
+    except Exception as e:
+        return {
+            'success': False,
+            'error': str(e),
+            'message': f'File write failed at {path}'
+        }
     
 
 
@@ -137,6 +151,17 @@ def delete_file(path: str) -> str:
         path: File path to delete.
     """
     raise NotImplementedError("delete_file is not implemented yet")
+
+
+@tool
+def create_directory(path:str) -> dict:
+    """ Create a new directory
+
+    Args:
+        path: Path of directory to create
+    Returns dict
+    """
+    raise NotImplementedError("create_directory is not implemented")
 
 
 @tool
