@@ -1,19 +1,44 @@
-from __future__ import annotations
+import subprocess
 
+from __future__ import annotations
+from itertools import islice
 from langchain_core.tools import tool
 
 from harness.tools.registry import registry
 
-
 @tool
-def bash(command: str, timeout: int = 120) -> str:
+def bash(command: str, timeout: int = 120) -> dict:
     """Execute a shell command and return combined stdout+stderr output.
-
     Args:
         command: The shell command to run.
         timeout: Max seconds before killing the process (default 120).
+    Returns dict
     """
-    raise NotImplementedError("bash is not implemented yet")
+    try:
+        safe_command = command.split(' ')
+
+        result = subprocess.run(
+            safe_command,
+            timeout=timeout,
+            capture_output=True,
+            text=True,
+            check=False
+        )
+
+        return {
+            'stdout': result.stdout.strip(),
+            'stderr': result.stderr.strip(),
+            'exitcode': result.returncode,
+            'success': result.returncode == 0
+        }
+    
+    except Exception as e:
+        return {
+            'stdout': "",
+            'stderr': str(e),
+            'exitcode': -1,
+            'success': False
+        }
 
 
 @tool
@@ -24,9 +49,25 @@ def read_file(path: str, start_line: int = 1, end_line: int | None = None) -> st
         path: File path to read.
         start_line: First line (1-indexed, inclusive).
         end_line: Last line (inclusive). None = EOF.
+    Returns string of raw text from the file
     """
-    raise NotImplementedError("read_file is not implemented yet")
+    try:
+        with open(path, 'r', encoding='utf-8') as file:
+            subset = islice(file, start_line, end_line)
 
+            file.close()
+            return {
+                'success': True,
+                'error': '',
+                'data': ' '.join(line.rstrip() for line in subset)
+            }
+
+    except Exception as e:
+        return {
+            'success': False,
+            'error': str(e),
+            'data': ''
+        }
 
 @tool
 def write_file(path: str, content: str) -> str:
@@ -36,7 +77,8 @@ def write_file(path: str, content: str) -> str:
         path: Destination file path.
         content: Complete content to write.
     """
-    raise NotImplementedError("write_file is not implemented yet")
+    
+    
 
 
 @tool
