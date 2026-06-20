@@ -21,6 +21,14 @@ EMBEDDING_PROVIDER_DEFAULTS: dict[str, str] = {
     "gemini": "gemini-1.5-embedding",
 }
 
+# ── Document / embedding defaults ─────────────────────────────────────────────
+# Module-level defaults consumed by harness.docs. The authoritative, env-driven
+# values live on DocumentSettings; these constants keep the package importable
+# without a populated .env.
+DOC_FULL_LOAD_THRESHOLD: float = 0.5
+EMBED_PROVIDER: str = "openai"
+EMBED_MODEL: str = EMBEDDING_PROVIDER_DEFAULTS["openai"]
+
 
 class AppSettings(BaseSettings):
     # App level settings
