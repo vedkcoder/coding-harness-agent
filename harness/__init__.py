@@ -1,5 +1,5 @@
 def run(*args, **kwargs):
-    from harness.agent import run as _run
+    from harness.runtime import run as _run
 
     return _run(*args, **kwargs)
 

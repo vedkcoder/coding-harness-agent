@@ -43,7 +43,7 @@ class AgentSSEStream:
         loop = asyncio.get_event_loop()
 
         def _run():
-            from harness.agent import run
+            from harness.runtime import run
 
             return run(
                 task=self._req.task,

@@ -5,7 +5,7 @@ import sys
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage, SystemMessage
 
-from harness.config import (
+from harness.core.config import (
     CONTEXT_WINDOWS as _CONTEXT_WINDOWS,
     CTX_KEEP_SCORE,
     CTX_RECENCY_KEEP,

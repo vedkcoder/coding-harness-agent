@@ -1,14 +1,8 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 from langchain_core.tools import tool
 
-from harness.registry import registry
-
-_MEMORY_FILE = Path(".harness_memory.json")
-_TODO_FILE = Path(".harness_todo.json")
+from harness.tools.registry import registry
 
 
 @tool
@@ -19,13 +13,7 @@ def remember(key: str, value: str) -> str:
         key: Memory key.
         value: Value to store.
     """
-    try:
-        data = json.loads(_MEMORY_FILE.read_text()) if _MEMORY_FILE.exists() else {}
-        data[key] = value
-        _MEMORY_FILE.write_text(json.dumps(data, indent=2))
-        return f"remembered: {key}"
-    except Exception as exc:
-        return f"[ERROR] {exc}"
+    raise NotImplementedError("remember is not implemented yet")
 
 
 @tool
@@ -35,15 +23,7 @@ def recall(key: str = "") -> str:
     Args:
         key: Key to look up. If empty, returns all stored entries.
     """
-    try:
-        if not _MEMORY_FILE.exists():
-            return "(no memory file)"
-        data = json.loads(_MEMORY_FILE.read_text())
-        if key:
-            return str(data.get(key, "(not found)"))
-        return json.dumps(data, indent=2)
-    except Exception as exc:
-        return f"[ERROR] {exc}"
+    raise NotImplementedError("recall is not implemented yet")
 
 
 @tool
@@ -53,23 +33,13 @@ def todo_write(items: list[str]) -> str:
     Args:
         items: List of todo item strings.
     """
-    try:
-        _TODO_FILE.write_text(json.dumps(items, indent=2))
-        return f"wrote {len(items)} todo items"
-    except Exception as exc:
-        return f"[ERROR] {exc}"
+    raise NotImplementedError("todo_write is not implemented yet")
 
 
 @tool
 def todo_read() -> str:
     """Read the current todo list."""
-    try:
-        if not _TODO_FILE.exists():
-            return "(no todo list)"
-        items = json.loads(_TODO_FILE.read_text())
-        return "\n".join(f"{i + 1}. {item}" for i, item in enumerate(items))
-    except Exception as exc:
-        return f"[ERROR] {exc}"
+    raise NotImplementedError("todo_read is not implemented yet")
 
 
 registry.register(remember, "memory")

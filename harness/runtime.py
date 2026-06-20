@@ -25,14 +25,14 @@ from langgraph.graph import END, StateGraph
 from langgraph.graph.message import MessagesState
 from langgraph.prebuilt import ToolNode
 
-from harness.config import resolve_provider_model
-from harness.llm import build_llm
+from harness.core.config import resolve_provider_model
+from harness.core.llm import build_llm
 from harness.context.manager import build_context_manager
 from harness.modes import get_mode
-from harness.persistence import new_session, load_session_messages
+from harness.core.persistence import new_session, load_session_messages
 from harness.prompts import generator
-from harness.registry import registry
-from harness.tracing import build_langfuse_handler
+from harness.tools.registry import registry
+from harness.core.tracing import build_langfuse_handler
 
 
 def _should_continue(state: MessagesState) -> Literal["tools", "__end__"]:

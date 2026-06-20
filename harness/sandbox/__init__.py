@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from harness.config import SANDBOX_IMAGE, SANDBOX_MEMORY, SANDBOX_NETWORK
+from harness.core.config import SANDBOX_IMAGE, SANDBOX_MEMORY, SANDBOX_NETWORK
 from harness.sandbox.base import SandboxBase
 from harness.sandbox.docker import DockerSandbox
 

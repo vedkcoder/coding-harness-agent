@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from harness.config import EMBED_PROVIDER, EMBED_MODEL
+from harness.core.config import EMBED_PROVIDER, EMBED_MODEL
 
 
 class Embedder:

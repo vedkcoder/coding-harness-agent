@@ -134,7 +134,7 @@ def main() -> None:
             print(f"\n--- [{nid}] ---\n{result}")
         return
 
-    from harness.agent import run
+    from harness.runtime import run
 
     run(
         task=task,

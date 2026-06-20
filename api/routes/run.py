@@ -19,7 +19,7 @@ def _run_task(req: RunRequest) -> None:
 
         run_dag(req.task, dag_path=req.dag_file)
     else:
-        from harness.agent import run
+        from harness.runtime import run
 
         run(
             task=req.task,
@@ -37,8 +37,8 @@ def _run_task(req: RunRequest) -> None:
 async def submit_run(req: RunRequest, background_tasks: BackgroundTasks):
     """Submit a task; returns session_id immediately. Agent runs in background."""
     background_tasks.add_task(_run_task, req)
-    from harness.persistence import new_session
-    from harness.config import resolve_provider_model
+    from harness.core.persistence import new_session
+    from harness.core.config import resolve_provider_model
 
     provider, model = resolve_provider_model(req.provider, req.model)
     logger = new_session(provider, model, req.task)
@@ -57,8 +57,8 @@ async def submit_dag(req: RunRequest, background_tasks: BackgroundTasks):
     """Submit a DAG task; returns session_id immediately."""
     req.dag = True
     background_tasks.add_task(_run_task, req)
-    from harness.persistence import new_session
-    from harness.config import resolve_provider_model
+    from harness.core.persistence import new_session
+    from harness.core.config import resolve_provider_model
 
     provider, model = resolve_provider_model(req.provider, req.model)
     logger = new_session(provider, model, req.task)

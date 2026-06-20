@@ -13,7 +13,7 @@ class Coordinator:
 
     def run(self, task: str, dag_path: str | None = None) -> dict[str, str]:
         """Decompose or load a DAG, then execute it with worker agents."""
-        from harness.llm import build_llm
+        from harness.core.llm import build_llm
 
         llm = build_llm(
             self._settings.coordinator_provider, self._settings.coordinator_model

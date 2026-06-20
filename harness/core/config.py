@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from pydantic import BaseSettings
-from pydantic_settings import SettingsConfigDict
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing_extensions import Literal
 
 ENVIRONMENTS = Literal["development", "qa", "production"]

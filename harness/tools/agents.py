@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from langchain_core.tools import tool
 
-from harness.registry import registry
+from harness.tools.registry import registry
 
 
 @tool
@@ -17,11 +17,7 @@ def spawn_subagent(task: str, provider: str = "anthropic", model: str = "") -> s
         provider: Model provider (default: anthropic).
         model: Model name (default: provider default).
     """
-    from harness.agent import run
-    from harness.config import resolve_provider_model
-
-    p, m = resolve_provider_model(provider or None, model or None)
-    return run(task, provider=p, model=m)
+    raise NotImplementedError("spawn_subagent is not implemented yet")
 
 
 @tool
@@ -33,10 +29,7 @@ def ask_user(question: str) -> str:
     Args:
         question: The question to ask the user.
     """
-    try:
-        return input(f"\n[agent asks] {question}\nYour answer: ").strip()
-    except (EOFError, KeyboardInterrupt):
-        return "(no response)"
+    raise NotImplementedError("ask_user is not implemented yet")
 
 
 registry.register(spawn_subagent, "agents")

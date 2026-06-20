@@ -65,7 +65,7 @@ class DAGExecutor:
 
         for attempt in range(self._settings.max_retries + 1):
             try:
-                from harness.agent import run
+                from harness.runtime import run
 
                 result = run(
                     task=node.task,

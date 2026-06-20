@@ -2,13 +2,7 @@ from __future__ import annotations
 
 from langchain_core.tools import tool
 
-from harness.registry import registry
-
-
-def _fmt_symbols(symbols) -> str:
-    if not symbols:
-        return "(none found)"
-    return "\n".join(f"{s.file}:{s.line} ({s.kind}) {s.name}" for s in symbols)
+from harness.tools.registry import registry
 
 
 @tool
@@ -19,12 +13,7 @@ def find_symbol(name: str, kind: str = "") -> str:
         name: Symbol name to look up.
         kind: Optional filter: function | class | variable | import.
     """
-    from harness.codegraph.graph import get_graph
-
-    symbols = get_graph().get_symbol(name)
-    if kind:
-        symbols = [s for s in symbols if s.kind == kind]
-    return _fmt_symbols(symbols)
+    raise NotImplementedError("find_symbol is not implemented yet")
 
 
 @tool
@@ -34,9 +23,7 @@ def find_usages(name: str) -> str:
     Args:
         name: Symbol name to search usages for.
     """
-    from harness.codegraph.graph import get_graph
-
-    return _fmt_symbols(get_graph().get_usages(name))
+    raise NotImplementedError("find_usages is not implemented yet")
 
 
 @tool
@@ -46,9 +33,7 @@ def find_callers(name: str) -> str:
     Args:
         name: Function name to find callers of.
     """
-    from harness.codegraph.graph import get_graph
-
-    return _fmt_symbols(get_graph().get_callers(name))
+    raise NotImplementedError("find_callers is not implemented yet")
 
 
 @tool
@@ -58,9 +43,7 @@ def list_imports(file: str) -> str:
     Args:
         file: File path to inspect.
     """
-    from harness.codegraph.graph import get_graph
-
-    return _fmt_symbols(get_graph().get_imports(file))
+    raise NotImplementedError("list_imports is not implemented yet")
 
 
 @tool
@@ -70,13 +53,7 @@ def dependency_graph(root: str = ".") -> str:
     Args:
         root: Root directory (default: cwd).
     """
-    from harness.codegraph.graph import get_graph
-
-    deps = get_graph().dependency_graph(root)
-    if not deps:
-        return "(no dependencies found)"
-    lines = [f"{src} → {', '.join(dsts)}" for src, dsts in sorted(deps.items())]
-    return "\n".join(lines)
+    raise NotImplementedError("dependency_graph is not implemented yet")
 
 
 for _t in [find_symbol, find_usages, find_callers, list_imports, dependency_graph]:

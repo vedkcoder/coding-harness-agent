@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 
-from harness.config import DOC_FULL_LOAD_THRESHOLD
+from harness.core.config import DOC_FULL_LOAD_THRESHOLD
 from harness.docs.loader import DocLoader
 from harness.docs.chunker import Chunker
 

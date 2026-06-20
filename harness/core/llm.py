@@ -1,12 +1,15 @@
 from __future__ import annotations
 from typing import Type
-from harness.config import Settings
+from harness.core.config import Settings
 from langchain_core.language_models import BaseChatModel
 from langchain_anthropic import ChatAnthropic
 from langchain_openai import ChatOpenAI
 from langchain_groq import ChatGroq
 from langchain_ollama import ChatOllama
-from harness.exceptions import InvalidProviderException, ProviderModelMismatchException
+from harness.core.exceptions import (
+    InvalidProviderException,
+    ProviderModelMismatchException,
+)
 
 
 class LLMFactory:
@@ -31,31 +34,22 @@ class LLMFactory:
         ### LLM Provider factory builder method
 
         provider_lower = provider.lower()
-        try:
-            if provider_lower not in cls.PROVIDER_DEFAULTS:
-                raise InvalidProviderException(provider=provider_lower)
+        if provider_lower not in cls.PROVIDER_DEFAULTS:
+            raise InvalidProviderException(provider=provider_lower)
 
-            if model not in cls.ALLOWED_MODELS[provider_lower]:
-                raise ProviderModelMismatchException(provider=provider, model=model)
+        if model not in cls.ALLOWED_MODELS[provider_lower]:
+            raise ProviderModelMismatchException(provider=provider, model=model)
 
-            model_class = cls.PROVIDER_DEFAULTS[provider_lower]
-            model_args = {"model": model, "temperature": settings.temperature}
+        model_class = cls.PROVIDER_DEFAULTS[provider_lower]
+        model_args = {"model": model, "temperature": settings.temperature}
 
-            if provider_lower == "anthropic":
-                model_args["anthropic_api_key"] = settings.anthropic_api_key
+        if provider_lower == "anthropic":
+            model_args["anthropic_api_key"] = settings.anthropic_api_key
 
-            elif provider_lower == "openai":
-                model_args["openai_api_key"] = settings.openai_api_key
+        elif provider_lower == "openai":
+            model_args["openai_api_key"] = settings.openai_api_key
 
-            else:
-                model_args["groq_api_key"] = settings.groq_api_key
-
-        except InvalidProviderException:
-            raise
-        except ProviderModelMismatchException:
-            raise
-        except Exception as e:
-            print(e)
-            raise
+        else:
+            model_args["groq_api_key"] = settings.groq_api_key
 
         return model_class(**model_args)
