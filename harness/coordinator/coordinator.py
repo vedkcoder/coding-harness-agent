@@ -3,7 +3,6 @@ from __future__ import annotations
 import sys
 
 from harness.coordinator.settings import CoordinatorSettings
-from harness.coordinator.dag import DAG
 from harness.coordinator.decomposer import LLMDecomposer
 from harness.coordinator.executor import DAGExecutor
 
@@ -16,7 +15,9 @@ class Coordinator:
         """Decompose or load a DAG, then execute it with worker agents."""
         from harness.llm import build_llm
 
-        llm = build_llm(self._settings.coordinator_provider, self._settings.coordinator_model)
+        llm = build_llm(
+            self._settings.coordinator_provider, self._settings.coordinator_model
+        )
 
         if dag_path:
             dag = LLMDecomposer.from_yaml(dag_path)

@@ -22,13 +22,15 @@ async def list_sessions():
         try:
             first_line = f.read_text(encoding="utf-8").splitlines()[0]
             event = json.loads(first_line)
-            summaries.append(SessionSummary(
-                session_id=event.get("session_id", f.stem),
-                path=str(f),
-                started_at=event.get("ts", ""),
-                status="complete" if _has_end_event(f) else "running",
-                task_preview=event.get("task", "")[:80],
-            ))
+            summaries.append(
+                SessionSummary(
+                    session_id=event.get("session_id", f.stem),
+                    path=str(f),
+                    started_at=event.get("ts", ""),
+                    status="complete" if _has_end_event(f) else "running",
+                    task_preview=event.get("task", "")[:80],
+                )
+            )
         except Exception:
             pass
     return summaries
@@ -44,7 +46,9 @@ async def get_session(session_id: str):
             continue
         try:
             obj = json.loads(line)
-            events.append(SessionEvent(type=obj.get("type", ""), ts=obj.get("ts", ""), data=obj))
+            events.append(
+                SessionEvent(type=obj.get("type", ""), ts=obj.get("ts", ""), data=obj)
+            )
         except json.JSONDecodeError:
             pass
     return events

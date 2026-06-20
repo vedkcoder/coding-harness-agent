@@ -48,8 +48,14 @@ class ContextManager:
         current_tokens: int,
     ) -> list[BaseMessage]:
         anchors = messages[:2]
-        recency = messages[-self.recency_keep:] if len(messages) > self.recency_keep else []
-        middle = messages[2:-self.recency_keep] if len(messages) > 2 + self.recency_keep else []
+        recency = (
+            messages[-self.recency_keep :] if len(messages) > self.recency_keep else []
+        )
+        middle = (
+            messages[2 : -self.recency_keep]
+            if len(messages) > 2 + self.recency_keep
+            else []
+        )
 
         if not middle:
             return messages
@@ -62,7 +68,9 @@ class ContextManager:
             return messages
 
         summary_text = self._summarizer.summarize(to_compress, llm)
-        summary_msg = SystemMessage(content=f"## Prior context (summarised)\n\n{summary_text}")
+        summary_msg = SystemMessage(
+            content=f"## Prior context (summarised)\n\n{summary_text}"
+        )
         compressed = [summary_msg] + anchors[1:] + to_keep + recency
         new_tokens = self._estimate_tokens(compressed)
         print(
@@ -78,4 +86,6 @@ class ContextManager:
 
 def build_context_manager(model: str) -> ContextManager:
     window = _CONTEXT_WINDOWS.get(model, 100_000)
-    return ContextManager(window, CTX_THRESHOLD_FRACTION, CTX_RECENCY_KEEP, CTX_KEEP_SCORE)
+    return ContextManager(
+        window, CTX_THRESHOLD_FRACTION, CTX_RECENCY_KEEP, CTX_KEEP_SCORE
+    )

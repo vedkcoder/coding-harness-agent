@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import ABC
 from dataclasses import dataclass
 
 
@@ -23,5 +23,7 @@ class Guardrail(ABC):
     def check_input(self, tool_name: str, args: dict) -> GuardrailViolation | None:
         return None
 
-    def check_output(self, tool_name: str, args: dict, result: str) -> GuardrailViolation | None:
+    def check_output(
+        self, tool_name: str, args: dict, result: str
+    ) -> GuardrailViolation | None:
         return None

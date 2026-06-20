@@ -13,13 +13,18 @@ try:
 except Exception:
     pass
 
-from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage, HumanMessage, SystemMessage, ToolMessage
-from langchain_core.runnables import RunnableConfig
+from langchain_core.messages import (
+    AIMessage,
+    AIMessageChunk,
+    BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import MessagesState
 from langgraph.prebuilt import ToolNode
 
-from harness.cache import build_cache_layer
 from harness.config import resolve_provider_model
 from harness.llm import build_llm
 from harness.context.manager import build_context_manager
@@ -51,7 +56,9 @@ def build_graph(llm, tools, system_prompt: str, ctx_manager):
     graph.add_node("agent", agent_node)
     graph.add_node("tools", tools_node)
     graph.set_entry_point("agent")
-    graph.add_conditional_edges("agent", _should_continue, {"tools": "tools", "__end__": END})
+    graph.add_conditional_edges(
+        "agent", _should_continue, {"tools": "tools", "__end__": END}
+    )
     graph.add_edge("tools", "agent")
     return graph.compile()
 
@@ -76,11 +83,14 @@ def run(
     if not mode.write_allowed:
         from harness.guardrails.engine import guardrails
         from harness.guardrails.builtin import WriteBlockGuardrail
+
         guardrails.register(WriteBlockGuardrail())
 
     # Prompt
     pname = prompt_name or mode.prompt_name
-    system_prompt = generator.build(pname, tools=active_tools, model=model, provider=provider)
+    system_prompt = generator.build(
+        pname, tools=active_tools, model=model, provider=provider
+    )
     system_prompt += mode.system_prompt_suffix
 
     llm = build_llm(provider, model)
@@ -103,6 +113,7 @@ def run(
     # Document ingestion
     if doc_paths:
         from harness.docs import DocIngester, DocContext
+
         ingester = DocIngester(context_window=200_000)
         for doc_path in doc_paths:
             try:
@@ -118,6 +129,7 @@ def run(
     sandbox = None
     if os.getenv("HARNESS_SANDBOX") == "1":
         from harness.sandbox import get_sandbox
+
         sandbox = get_sandbox(node_id=sandbox_node_id)
         sandbox.start()
 
@@ -146,13 +158,18 @@ def run(
                 elif isinstance(chunk, AIMessage) and chunk.tool_calls:
                     for tc in chunk.tool_calls:
                         args_preview = str(tc.get("args", {}))[:120]
-                        print(f"\n\033[36m[tool] {tc.get('name')}({args_preview})\033[0m", file=sys.stderr)
+                        print(
+                            f"\n\033[36m[tool] {tc.get('name')}({args_preview})\033[0m",
+                            file=sys.stderr,
+                        )
                         logger.log_tool_call(tc.get("name", ""), tc.get("args", {}))
 
             elif node == "tools" and isinstance(chunk, ToolMessage):
                 preview = str(chunk.content)[:120].replace("\n", " ")
                 print(f"\033[33m[result] {preview}\033[0m", file=sys.stderr)
-                logger.log_tool_result(getattr(chunk, "name", "tool"), str(chunk.content))
+                logger.log_tool_result(
+                    getattr(chunk, "name", "tool"), str(chunk.content)
+                )
 
     except KeyboardInterrupt:
         print("\n[interrupted]", file=sys.stderr)

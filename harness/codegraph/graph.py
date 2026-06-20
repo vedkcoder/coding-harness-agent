@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass
 class Symbol:
     name: str
-    kind: str   # function | class | variable | import
+    kind: str  # function | class | variable | import
     file: str
     line: int
 
@@ -15,7 +15,7 @@ class Symbol:
 class Edge:
     src: Symbol
     dst: Symbol
-    kind: str   # calls | imports | uses
+    kind: str  # calls | imports | uses
 
 
 class CodeGraph:
@@ -60,10 +60,13 @@ class CodeGraph:
             self.symbols[name] = [s for s in self.symbols[name] if s.file != path]
             if not self.symbols[name]:
                 del self.symbols[name]
-        self.edges = [e for e in self.edges if e.src.file != path and e.dst.file != path]
+        self.edges = [
+            e for e in self.edges if e.src.file != path and e.dst.file != path
+        ]
         # Re-index the single file
         try:
             from harness.codegraph.indexer import AstGrepIndexer
+
             AstGrepIndexer(".").build_file(self, path)
         except Exception:
             pass
@@ -72,6 +75,7 @@ class CodeGraph:
         if not self._built:
             try:
                 from harness.codegraph.indexer import AstGrepIndexer
+
                 AstGrepIndexer(".").build(self)
             except Exception:
                 pass

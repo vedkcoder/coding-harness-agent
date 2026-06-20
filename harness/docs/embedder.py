@@ -16,9 +16,11 @@ class Embedder:
     def _build(self):
         if self.provider == "openai":
             from langchain_openai import OpenAIEmbeddings
+
             return OpenAIEmbeddings(model=self.model)
         if self.provider == "ollama":
             from langchain_community.embeddings import OllamaEmbeddings
+
             return OllamaEmbeddings(model=self.model)
         raise ValueError(f"Unknown embedding provider: {self.provider!r}")
 

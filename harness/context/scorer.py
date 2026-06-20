@@ -2,7 +2,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import (
+    AIMessage,
+    BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 
 _HIGH_VALUE_TOOLS = {"edit_file", "write_file", "move_file", "delete_file"}
 _LOW_VALUE_TOOLS = {"read_file", "glob_files", "grep_files"}
@@ -35,7 +41,11 @@ class ImportanceScorer:
         if isinstance(msg, ToolMessage):
             content = str(msg.content)
             tool_name = getattr(msg, "name", "") or ""
-            if "[ERROR]" in content or "exit code:" in content or "[guardrail" in content:
+            if (
+                "[ERROR]" in content
+                or "exit code:" in content
+                or "[guardrail" in content
+            ):
                 return 0.9, "tool_error"
             if tool_name in _HIGH_VALUE_TOOLS:
                 return 0.8, "high_value_tool"

@@ -18,6 +18,7 @@ def build_langfuse_handler():
 
     try:
         from langfuse.callback import CallbackHandler
+
         return CallbackHandler()
     except ImportError:
         print("[tracing] langfuse not installed — tracing disabled.", file=sys.stderr)

@@ -19,6 +19,7 @@ def spawn_subagent(task: str, provider: str = "anthropic", model: str = "") -> s
     """
     from harness.agent import run
     from harness.config import resolve_provider_model
+
     p, m = resolve_provider_model(provider or None, model or None)
     return run(task, provider=p, model=m)
 

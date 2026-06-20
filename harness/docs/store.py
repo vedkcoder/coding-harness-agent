@@ -14,6 +14,7 @@ class VectorStore:
     def _ensure(self) -> None:
         if self._col is None:
             import chromadb
+
             self._client = chromadb.PersistentClient(path=self.persist_dir)
             self._col = self._client.get_or_create_collection(self.collection)
 

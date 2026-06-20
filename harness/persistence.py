@@ -14,13 +14,15 @@ class SessionLogger:
         ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         self.session_id = session_id
         self.path = SESSIONS_DIR / f"{ts}_{session_id[:6]}.jsonl"
-        self._append({
-            "type": "session_start",
-            "session_id": session_id,
-            "provider": provider,
-            "model": model,
-            "task": task,
-        })
+        self._append(
+            {
+                "type": "session_start",
+                "session_id": session_id,
+                "provider": provider,
+                "model": model,
+                "task": task,
+            }
+        )
 
     def log_message(self, role: str, content: str) -> None:
         self._append({"type": "message", "role": role, "content": content})

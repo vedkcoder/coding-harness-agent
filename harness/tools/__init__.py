@@ -10,4 +10,5 @@ for _mod in _optional:
         __import__(f"harness.tools.{_mod}")
     except Exception as _exc:
         import sys as _sys
+
         print(f"[tools] skipped harness.tools.{_mod}: {_exc}", file=_sys.stderr)

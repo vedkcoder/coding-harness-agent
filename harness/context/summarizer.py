@@ -31,9 +31,13 @@ class HierarchicalSummarizer:
             return "\n\n".join(summaries)
         return self._rollup(summaries, llm)
 
-    def _split_into_cycles(self, messages: list[BaseMessage]) -> list[list[BaseMessage]]:
+    def _split_into_cycles(
+        self, messages: list[BaseMessage]
+    ) -> list[list[BaseMessage]]:
         chunk_size = 8
-        return [messages[i:i + chunk_size] for i in range(0, len(messages), chunk_size)]
+        return [
+            messages[i : i + chunk_size] for i in range(0, len(messages), chunk_size)
+        ]
 
     def _summarize_chunk(self, chunk: list[BaseMessage], llm: BaseChatModel) -> str:
         excerpt = "\n".join(
@@ -44,7 +48,9 @@ class HierarchicalSummarizer:
         return str(response.content)
 
     def _rollup(self, summaries: list[str], llm: BaseChatModel) -> str:
-        joined = "\n\n---\n\n".join(f"Chunk {i + 1}:\n{s}" for i, s in enumerate(summaries))
+        joined = "\n\n---\n\n".join(
+            f"Chunk {i + 1}:\n{s}" for i, s in enumerate(summaries)
+        )
         prompt = _ROLLUP_PROMPT.format(summaries=joined)
         response = llm.invoke([{"role": "user", "content": prompt}])
         return str(response.content)

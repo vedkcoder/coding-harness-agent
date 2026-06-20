@@ -50,6 +50,24 @@ Build the harness in this sequence. Each phase produces something runnable befor
 
 ---
 
+## Phase 3.5 — Observability + Tracing
+
+**Goal:** Every run emits structured logs and LLM/tool traces; `langfuse` (pulled in at Phase 1) is wired up so spans, token counts, and cost are visible in a dashboard. `--trace` toggles it; degrades gracefully when no Langfuse keys are present.
+
+1. `harness/observability/logger.py` — `get_logger(name)`; structured (JSON) log records; `--log-level` honoured; console + file sinks under `logs/`
+2. `harness/observability/tracer.py` — `Tracer` wrapper over Langfuse; `trace()` / `span()` context managers; no-op fallback when `LANGFUSE_*` env vars are unset
+3. `harness/observability/__init__.py` — `build_tracer()`; reads keys from env
+4. Wire `CallbackHandler` (Langfuse) into `build_llm()` so LLM calls produce spans with token/cost usage
+5. Wire `Tracer.span()` around `tools_node` execution — one span per tool call, capturing name, args, duration, and result size
+6. Wire run-level `Tracer.trace()` into `agent.run()`; attach `session_id` so traces cross-link with `sessions/*.jsonl`
+7. `main.py` — add `--trace/--no-trace`, `--log-level`
+
+**Note:** This sits on top of Phase 3 because traces link to the `session_id` minted by `SessionLogger`, and the per-tool span mirrors the `tool_call`/`tool_result` events already logged there — observability augments persistence, it does not replace it.
+
+**Test:** `python main.py --trace "Create hello.py"` — structured logs appear under `logs/`; a trace with nested LLM + tool spans (and token/cost usage) shows up in Langfuse. With keys unset, the run still completes and tracing silently no-ops.
+
+---
+
 ## Phase 4 — Prompt Repository + Modes
 
 **Goal:** `--prompt` and `--mode` flags work; plan mode blocks writes.
@@ -207,6 +225,7 @@ Build the harness in this sequence. Each phase produces something runnable befor
 Phase 1  (agent)
   └── Phase 2  (registry + tools)
         └── Phase 3  (persistence)
+              └── Phase 3.5 (observability + tracing)
               └── Phase 4  (prompts + modes)
                     └── Phase 5  (hooks + guardrails + HITL)
                           └── Phase 6  (context management)
@@ -217,7 +236,7 @@ Phase 1  (agent)
                                 └── Phase 11 (coordinator)      ← requires all prior phases
 ```
 
-Phases 7–10 are independent of each other and can be implemented in any order or in parallel. Phase 11 depends on everything before it because coordinator workers call `agent.run()` with the full feature set. Phase 12 wraps everything and can be started once Phase 1 is complete (the API can grow alongside the harness).
+Phase 3.5 depends only on Phase 3 (it links traces to the `session_id` minted by `SessionLogger`) and is otherwise independent of Phases 4–11 — implement it any time after Phase 3. Phases 7–10 are independent of each other and can be implemented in any order or in parallel. Phase 11 depends on everything before it because coordinator workers call `agent.run()` with the full feature set. Phase 12 wraps everything and can be started once Phase 1 is complete (the API can grow alongside the harness).
 
 ---
 

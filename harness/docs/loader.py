@@ -2,8 +2,31 @@ from __future__ import annotations
 
 from pathlib import Path
 
-_TEXT_EXTENSIONS = {".txt", ".md", ".rst", ".csv", ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg"}
-_CODE_EXTENSIONS = {".py", ".js", ".ts", ".go", ".rs", ".java", ".c", ".cpp", ".h", ".rb", ".php"}
+_TEXT_EXTENSIONS = {
+    ".txt",
+    ".md",
+    ".rst",
+    ".csv",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".ini",
+    ".cfg",
+}
+_CODE_EXTENSIONS = {
+    ".py",
+    ".js",
+    ".ts",
+    ".go",
+    ".rs",
+    ".java",
+    ".c",
+    ".cpp",
+    ".h",
+    ".rb",
+    ".php",
+}
 
 
 class UnsupportedFormat(Exception):
@@ -33,6 +56,7 @@ class DocLoader:
     def _load_pdf(self, path: str) -> str:
         try:
             from pypdf import PdfReader
+
             reader = PdfReader(path)
             return "\n".join(page.extract_text() or "" for page in reader.pages)
         except ImportError:
@@ -41,6 +65,7 @@ class DocLoader:
     def _load_docx(self, path: str) -> str:
         try:
             import docx
+
             doc = docx.Document(path)
             return "\n".join(p.text for p in doc.paragraphs)
         except ImportError:
@@ -49,6 +74,7 @@ class DocLoader:
     def _load_html(self, path: str) -> str:
         try:
             import re
+
             html = Path(path).read_text(encoding="utf-8", errors="replace")
             return re.sub(r"<[^>]+>", "", html)
         except Exception as exc:

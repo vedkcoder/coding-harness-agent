@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import subprocess
 
-from harness.codegraph.graph import CodeGraph, Symbol, Edge
+from harness.codegraph.graph import CodeGraph, Symbol
 
 _PATTERNS: dict[str, list[tuple[str, str]]] = {
     "python": [
@@ -53,8 +53,18 @@ class AstGrepIndexer:
         """Run ast-grep and return parsed JSON matches (stub)."""
         try:
             result = subprocess.run(
-                ["ast-grep", "--pattern", pattern, "--lang", lang, "--json", path_or_root],
-                capture_output=True, text=True, timeout=30,
+                [
+                    "ast-grep",
+                    "--pattern",
+                    pattern,
+                    "--lang",
+                    lang,
+                    "--json",
+                    path_or_root,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
             )
             if result.returncode != 0 or not result.stdout.strip():
                 return []
@@ -66,7 +76,12 @@ class AstGrepIndexer:
         symbols = []
         for m in matches:
             try:
-                name = m.get("metaVariables", {}).get("single", {}).get("NAME", {}).get("text", "")
+                name = (
+                    m.get("metaVariables", {})
+                    .get("single", {})
+                    .get("NAME", {})
+                    .get("text", "")
+                )
                 file = m.get("file", "")
                 line = m.get("range", {}).get("start", {}).get("line", 0)
                 if name and file:

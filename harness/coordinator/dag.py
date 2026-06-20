@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
 
 
 class NodeStatus(Enum):
@@ -38,7 +37,8 @@ class DAG:
 
         while remaining:
             layer = [
-                nid for nid in remaining
+                nid
+                for nid in remaining
                 if all(dep in completed for dep in self.nodes[nid].depends_on)
             ]
             if not layer:
@@ -50,9 +50,12 @@ class DAG:
         return layers
 
     def ready_nodes(self) -> list[str]:
-        completed = {n for n, node in self.nodes.items() if node.status == NodeStatus.SUCCESS}
+        completed = {
+            n for n, node in self.nodes.items() if node.status == NodeStatus.SUCCESS
+        }
         return [
-            nid for nid, node in self.nodes.items()
+            nid
+            for nid, node in self.nodes.items()
             if node.status == NodeStatus.PENDING
             and all(dep in completed for dep in node.depends_on)
         ]
@@ -75,6 +78,7 @@ class DAG:
     @classmethod
     def from_yaml(cls, path: str) -> "DAG":
         import yaml
+
         with open(path) as f:
             data = yaml.safe_load(f)
         return cls.from_dict(data)

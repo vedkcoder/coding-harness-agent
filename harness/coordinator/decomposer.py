@@ -43,13 +43,17 @@ class LLMDecomposer:
         match = re.search(r"\{[\s\S]*\}", raw)
         if not match:
             # Fallback: single-node DAG
-            return DAG.from_dict({"nodes": [{"id": "a", "task": task, "mode": "code", "depends_on": []}]})
+            return DAG.from_dict(
+                {"nodes": [{"id": "a", "task": task, "mode": "code", "depends_on": []}]}
+            )
 
         try:
             data = json.loads(match.group())
             return DAG.from_dict(data)
         except (json.JSONDecodeError, KeyError):
-            return DAG.from_dict({"nodes": [{"id": "a", "task": task, "mode": "code", "depends_on": []}]})
+            return DAG.from_dict(
+                {"nodes": [{"id": "a", "task": task, "mode": "code", "depends_on": []}]}
+            )
 
     @staticmethod
     def from_yaml(path: str) -> DAG:

@@ -20,6 +20,7 @@ def find_symbol(name: str, kind: str = "") -> str:
         kind: Optional filter: function | class | variable | import.
     """
     from harness.codegraph.graph import get_graph
+
     symbols = get_graph().get_symbol(name)
     if kind:
         symbols = [s for s in symbols if s.kind == kind]
@@ -34,6 +35,7 @@ def find_usages(name: str) -> str:
         name: Symbol name to search usages for.
     """
     from harness.codegraph.graph import get_graph
+
     return _fmt_symbols(get_graph().get_usages(name))
 
 
@@ -45,6 +47,7 @@ def find_callers(name: str) -> str:
         name: Function name to find callers of.
     """
     from harness.codegraph.graph import get_graph
+
     return _fmt_symbols(get_graph().get_callers(name))
 
 
@@ -56,6 +59,7 @@ def list_imports(file: str) -> str:
         file: File path to inspect.
     """
     from harness.codegraph.graph import get_graph
+
     return _fmt_symbols(get_graph().get_imports(file))
 
 
@@ -67,6 +71,7 @@ def dependency_graph(root: str = ".") -> str:
         root: Root directory (default: cwd).
     """
     from harness.codegraph.graph import get_graph
+
     deps = get_graph().dependency_graph(root)
     if not deps:
         return "(no dependencies found)"

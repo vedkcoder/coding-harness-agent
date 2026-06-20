@@ -13,7 +13,7 @@ _CHARS_PER_TOKEN = 4
 
 @dataclass
 class IngestedDoc:
-    mode: str          # "full" | "rag"
+    mode: str  # "full" | "rag"
     path: str
     token_estimate: int
     content: str | None = None
@@ -33,12 +33,17 @@ class DocIngester:
         threshold = int(self.context_window * FULL_LOAD_THRESHOLD)
 
         if token_estimate <= threshold:
-            return IngestedDoc(mode="full", path=path, token_estimate=token_estimate, content=text)
+            return IngestedDoc(
+                mode="full", path=path, token_estimate=token_estimate, content=text
+            )
 
         # RAG path
         from harness.docs.store import VectorStore
+
         collection = hashlib.md5(path.encode()).hexdigest()[:12]
         store = VectorStore(collection=collection)
         chunks = self._chunker.split(text)
         store.add(chunks, [{"path": path, "chunk": i} for i in range(len(chunks))])
-        return IngestedDoc(mode="rag", path=path, token_estimate=token_estimate, store=store)
+        return IngestedDoc(
+            mode="rag", path=path, token_estimate=token_estimate, store=store
+        )

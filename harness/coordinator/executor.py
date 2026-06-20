@@ -18,9 +18,14 @@ class DAGExecutor:
         results: dict[str, str] = {}
 
         for layer_idx, layer in enumerate(layers):
-            print(f"[coordinator] layer {layer_idx + 1}/{len(layers)}: {layer}", file=sys.stderr)
+            print(
+                f"[coordinator] layer {layer_idx + 1}/{len(layers)}: {layer}",
+                file=sys.stderr,
+            )
 
-            with ThreadPoolExecutor(max_workers=self._settings.max_parallel_workers) as pool:
+            with ThreadPoolExecutor(
+                max_workers=self._settings.max_parallel_workers
+            ) as pool:
                 futures = {
                     pool.submit(self._run_node, dag, nid): nid
                     for nid in layer
@@ -61,7 +66,7 @@ class DAGExecutor:
         for attempt in range(self._settings.max_retries + 1):
             try:
                 from harness.agent import run
-                from harness.coordinator.settings import CoordinatorSettings
+
                 result = run(
                     task=node.task,
                     provider=self._settings.worker_provider,
@@ -70,7 +75,7 @@ class DAGExecutor:
                     sandbox_node_id=nid,
                 )
                 return result
-            except Exception as exc:
+            except Exception:
                 if attempt < self._settings.max_retries:
                     time.sleep(self._settings.retry_backoff_seconds * (attempt + 1))
                 else:

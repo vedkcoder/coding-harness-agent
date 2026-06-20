@@ -21,6 +21,7 @@ def python_repl(code: str) -> str:
     """
     if os.getenv("HARNESS_SANDBOX") == "1":
         from harness.sandbox import get_sandbox
+
         return get_sandbox().exec(f"python3 -c {code!r}")
 
     buf = io.StringIO()
@@ -46,12 +47,12 @@ def nodejs_repl(code: str) -> str:
     """
     if os.getenv("HARNESS_SANDBOX") == "1":
         from harness.sandbox import get_sandbox
+
         return get_sandbox().exec(f"node -e {code!r}")
 
     try:
         result = subprocess.run(
-            ["node", "-e", code],
-            capture_output=True, text=True, timeout=30
+            ["node", "-e", code], capture_output=True, text=True, timeout=30
         )
         out = result.stdout + (result.stderr or "")
         if result.returncode != 0:

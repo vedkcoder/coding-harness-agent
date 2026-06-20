@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import os
 
 from fastapi import APIRouter, BackgroundTasks
@@ -17,9 +16,11 @@ def _run_task(req: RunRequest) -> None:
         os.environ["HARNESS_SANDBOX"] = "1"
     if req.dag:
         from harness.coordinator import run_dag
+
         run_dag(req.task, dag_path=req.dag_file)
     else:
         from harness.agent import run
+
         run(
             task=req.task,
             provider=req.provider,
@@ -38,6 +39,7 @@ async def submit_run(req: RunRequest, background_tasks: BackgroundTasks):
     background_tasks.add_task(_run_task, req)
     from harness.persistence import new_session
     from harness.config import resolve_provider_model
+
     provider, model = resolve_provider_model(req.provider, req.model)
     logger = new_session(provider, model, req.task)
     return RunResponse(session_id=logger.session_id)
@@ -57,6 +59,7 @@ async def submit_dag(req: RunRequest, background_tasks: BackgroundTasks):
     background_tasks.add_task(_run_task, req)
     from harness.persistence import new_session
     from harness.config import resolve_provider_model
+
     provider, model = resolve_provider_model(req.provider, req.model)
     logger = new_session(provider, model, req.task)
     return RunResponse(session_id=logger.session_id)

@@ -14,6 +14,7 @@ def git_status(repo: str = ".") -> str:
     """
     try:
         import git
+
         return git.Repo(repo).git.status()
     except Exception as exc:
         return f"[ERROR] {exc}"
@@ -29,6 +30,7 @@ def git_diff(repo: str = ".", ref: str = "HEAD") -> str:
     """
     try:
         import git
+
         return git.Repo(repo).git.diff(ref) or "(no changes)"
     except Exception as exc:
         return f"[ERROR] {exc}"
@@ -44,6 +46,7 @@ def git_log(repo: str = ".", n: int = 10) -> str:
     """
     try:
         import git
+
         r = git.Repo(repo)
         lines = []
         for commit in r.iter_commits(max_count=n):

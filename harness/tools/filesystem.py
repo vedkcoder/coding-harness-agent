@@ -13,8 +13,13 @@ from harness.guardrails.engine import guardrails
 from harness.guardrails.base import GuardrailBlocked
 from harness.context.masker import masker
 
-_HITL_ENABLED = lambda: os.getenv("HARNESS_HITL") == "1"
-_SANDBOX_ENABLED = lambda: os.getenv("HARNESS_SANDBOX") == "1"
+
+def _HITL_ENABLED():
+    return os.getenv("HARNESS_HITL") == "1"
+
+
+def _SANDBOX_ENABLED():
+    return os.getenv("HARNESS_SANDBOX") == "1"
 
 
 def _run_tool(name: str, args: dict, fn):
@@ -42,13 +47,19 @@ def bash(command: str, timeout: int = 120) -> str:
         command: The shell command to run.
         timeout: Max seconds before killing the process (default 120).
     """
+
     def _exec(args):
         if _SANDBOX_ENABLED():
             from harness.sandbox import get_sandbox
+
             return get_sandbox().exec(args["command"], args.get("timeout", 120))
         try:
             result = subprocess.run(
-                args["command"], shell=True, capture_output=True, text=True, timeout=args.get("timeout", 120)
+                args["command"],
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=args.get("timeout", 120),
             )
             out = result.stdout + (result.stderr or "")
             if result.returncode != 0:
@@ -58,6 +69,7 @@ def bash(command: str, timeout: int = 120) -> str:
             return f"[timeout after {args.get('timeout', 120)}s]"
         except Exception as exc:
             return f"[ERROR] {exc}"
+
     return _run_tool("bash", {"command": command, "timeout": timeout}, _exec)
 
 
@@ -70,19 +82,38 @@ def read_file(path: str, start_line: int = 1, end_line: int | None = None) -> st
         start_line: First line (1-indexed, inclusive).
         end_line: Last line (inclusive). None = EOF.
     """
+
     def _exec(args):
         try:
-            lines = Path(args["path"]).read_text(encoding="utf-8", errors="replace").splitlines()
+            lines = (
+                Path(args["path"])
+                .read_text(encoding="utf-8", errors="replace")
+                .splitlines()
+            )
             start = max(0, args["start_line"] - 1)
-            end = len(lines) if args["end_line"] is None else min(args["end_line"], len(lines))
+            end = (
+                len(lines)
+                if args["end_line"] is None
+                else min(args["end_line"], len(lines))
+            )
             sliced = lines[start:end]
             width = len(str(start + len(sliced)))
-            return "\n".join(f"{(start + i + 1):>{width}}  {ln}" for i, ln in enumerate(sliced)) or "(empty)"
+            return (
+                "\n".join(
+                    f"{(start + i + 1):>{width}}  {ln}" for i, ln in enumerate(sliced)
+                )
+                or "(empty)"
+            )
         except FileNotFoundError:
             return f"[ERROR] File not found: {args['path']}"
         except Exception as exc:
             return f"[ERROR] {exc}"
-    return _run_tool("read_file", {"path": path, "start_line": start_line, "end_line": end_line}, _exec)
+
+    return _run_tool(
+        "read_file",
+        {"path": path, "start_line": start_line, "end_line": end_line},
+        _exec,
+    )
 
 
 @tool
@@ -93,10 +124,12 @@ def write_file(path: str, content: str) -> str:
         path: Destination file path.
         content: Complete content to write.
     """
+
     def _exec(args):
         if _HITL_ENABLED():
             from harness.hitl import hitl
             from harness.hitl.reviewer import HITLDecision
+
             result = hitl.review_creation(args["path"], args["content"])
             if result.decision == HITLDecision.REJECT:
                 return f"[hitl] write rejected by user: {result.reason}"
@@ -111,6 +144,7 @@ def write_file(path: str, content: str) -> str:
             return f"wrote {len(content_to_write.encode())} bytes to {args['path']}"
         except Exception as exc:
             return f"[ERROR] {exc}"
+
     return _run_tool("write_file", {"path": path, "content": content}, _exec)
 
 
@@ -125,6 +159,7 @@ def edit_file(path: str, old_str: str, new_str: str) -> str:
         old_str: Exact substring to find (must be unique).
         new_str: Replacement text.
     """
+
     def _exec(args):
         try:
             text = Path(args["path"]).read_text(encoding="utf-8")
@@ -139,6 +174,7 @@ def edit_file(path: str, old_str: str, new_str: str) -> str:
         if _HITL_ENABLED():
             from harness.hitl import hitl
             from harness.hitl.reviewer import HITLDecision
+
             result = hitl.review(args["path"], text, new_content)
             if result.decision == HITLDecision.REJECT:
                 return f"[hitl] edit rejected by user: {result.reason}"
@@ -149,7 +185,10 @@ def edit_file(path: str, old_str: str, new_str: str) -> str:
             return f"edited {args['path']}"
         except Exception as exc:
             return f"[ERROR] {exc}"
-    return _run_tool("edit_file", {"path": path, "old_str": old_str, "new_str": new_str}, _exec)
+
+    return _run_tool(
+        "edit_file", {"path": path, "old_str": old_str, "new_str": new_str}, _exec
+    )
 
 
 @tool
@@ -160,12 +199,18 @@ def glob_files(pattern: str, root: str = ".") -> str:
         pattern: Glob pattern e.g. '**/*.py'.
         root: Root directory to search (default: cwd).
     """
+
     def _exec(args):
         try:
             matches = sorted(str(p) for p in Path(args["root"]).glob(args["pattern"]))
-            return "\n".join(matches) if matches else f"(no files matching {args['pattern']!r})"
+            return (
+                "\n".join(matches)
+                if matches
+                else f"(no files matching {args['pattern']!r})"
+            )
         except Exception as exc:
             return f"[ERROR] {exc}"
+
     return _run_tool("glob_files", {"pattern": pattern, "root": root}, _exec)
 
 
@@ -178,6 +223,7 @@ def grep_files(pattern: str, path: str = ".", include: str = "*") -> str:
         path: File or directory to search.
         include: Filename glob filter (default '*').
     """
+
     def _exec(args):
         try:
             regex = re.compile(args["pattern"])
@@ -198,7 +244,10 @@ def grep_files(pattern: str, path: str = ".", include: str = "*") -> str:
             except OSError:
                 pass
         return "\n".join(results[:500]) if results else "(no matches)"
-    return _run_tool("grep_files", {"pattern": pattern, "path": path, "include": include}, _exec)
+
+    return _run_tool(
+        "grep_files", {"pattern": pattern, "path": path, "include": include}, _exec
+    )
 
 
 @tool
@@ -209,6 +258,7 @@ def move_file(src: str, dst: str) -> str:
         src: Source file path.
         dst: Destination file path.
     """
+
     def _exec(args):
         try:
             p = Path(args["src"])
@@ -219,6 +269,7 @@ def move_file(src: str, dst: str) -> str:
             return f"moved {args['src']} → {args['dst']}"
         except Exception as exc:
             return f"[ERROR] {exc}"
+
     return _run_tool("move_file", {"src": src, "dst": dst}, _exec)
 
 
@@ -229,6 +280,7 @@ def delete_file(path: str) -> str:
     Args:
         path: File path to delete.
     """
+
     def _exec(args):
         try:
             Path(args["path"]).unlink()
@@ -238,6 +290,7 @@ def delete_file(path: str) -> str:
             return f"[ERROR] File not found: {args['path']}"
         except Exception as exc:
             return f"[ERROR] {exc}"
+
     return _run_tool("delete_file", {"path": path}, _exec)
 
 
@@ -249,9 +302,11 @@ def tree(root: str = ".", max_depth: int = 3) -> str:
         root: Root directory (default: cwd).
         max_depth: Maximum depth to traverse (default 3).
     """
+
     def _exec(args):
         lines = []
         root_path = Path(args["root"])
+
         def _walk(p: Path, depth: int):
             if depth > args["max_depth"]:
                 return
@@ -260,22 +315,35 @@ def tree(root: str = ".", max_depth: int = 3) -> str:
             if p.is_dir():
                 for child in sorted(p.iterdir()):
                     _walk(child, depth + 1)
+
         try:
             _walk(root_path, 0)
             return "\n".join(lines)
         except Exception as exc:
             return f"[ERROR] {exc}"
+
     return _run_tool("tree", {"root": root, "max_depth": max_depth}, _exec)
 
 
 def _invalidate_graph(path: str | None) -> None:
     try:
         from harness.codegraph import get_graph
+
         get_graph().invalidate(path)
     except Exception:
         pass
 
 
 # Register all tools
-for _t in [bash, read_file, write_file, edit_file, glob_files, grep_files, move_file, delete_file, tree]:
+for _t in [
+    bash,
+    read_file,
+    write_file,
+    edit_file,
+    glob_files,
+    grep_files,
+    move_file,
+    delete_file,
+    tree,
+]:
     registry.register(_t, "filesystem")

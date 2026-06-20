@@ -54,7 +54,9 @@ class HITLReviewer:
     def _open_editor(self, content: str) -> str:
         """Open $EDITOR with content; return saved result."""
         editor = os.getenv("EDITOR", "notepad" if os.name == "nt" else "nano")
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".tmp", delete=False, encoding="utf-8") as f:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".tmp", delete=False, encoding="utf-8"
+        ) as f:
             f.write(content)
             tmp_path = f.name
         try:

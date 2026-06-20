@@ -5,6 +5,7 @@ from harness.cache.layer import CacheLayer
 
 class NoOpCacheLayer(CacheLayer):
     """Passthrough for Ollama and unsupported providers."""
+
     is_supported = False
 
     def wrap_system(self, system_prompt: str) -> list[dict]:

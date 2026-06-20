@@ -10,8 +10,8 @@ _WRITE_TOOLS = {"write_file", "edit_file", "move_file", "delete_file"}
 
 _PII_PATTERNS = [
     r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]{2,}",  # email
-    r"sk-[a-zA-Z0-9]{32,}",                              # OpenAI-style API key
-    r"\b(?:\d[ -]?){13,16}\b",                           # credit card numbers
+    r"sk-[a-zA-Z0-9]{32,}",  # OpenAI-style API key
+    r"\b(?:\d[ -]?){13,16}\b",  # credit card numbers
 ]
 
 
@@ -60,7 +60,9 @@ class CommandBlocklist(Guardrail):
 class OutputPIIFilter(Guardrail):
     name = "output_pii_filter"
 
-    def check_output(self, tool_name: str, args: dict, result: str) -> GuardrailViolation | None:
+    def check_output(
+        self, tool_name: str, args: dict, result: str
+    ) -> GuardrailViolation | None:
         for pattern in _PII_PATTERNS:
             if re.search(pattern, result):
                 return GuardrailViolation(
@@ -73,18 +75,22 @@ class OutputPIIFilter(Guardrail):
 
 class ContentPolicy(Guardrail):
     """Stub: checks agent text output against a policy via LLM call."""
+
     name = "content_policy"
 
     def __init__(self, policy: str) -> None:
         self._policy = policy
 
-    def check_output(self, tool_name: str, args: dict, result: str) -> GuardrailViolation | None:
+    def check_output(
+        self, tool_name: str, args: dict, result: str
+    ) -> GuardrailViolation | None:
         # stub — LLM call not yet implemented
         return None
 
 
 class WriteBlockGuardrail(Guardrail):
     """Used by PlanMode as a second safety layer to block all write tools."""
+
     name = "write_block"
 
     def check_input(self, tool_name: str, args: dict) -> GuardrailViolation | None:

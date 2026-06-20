@@ -23,9 +23,12 @@ async def readiness():
     if os.getenv("HARNESS_SANDBOX") == "1":
         try:
             import docker
+
             docker.from_env().ping()
         except Exception:
             issues.append("Docker daemon not reachable")
     if issues:
-        return JSONResponse(status_code=503, content={"status": "not ready", "issues": issues})
+        return JSONResponse(
+            status_code=503, content={"status": "not ready", "issues": issues}
+        )
     return {"status": "ready"}

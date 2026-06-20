@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import sys
 
 from harness.hooks.registry import hook_registry, HookAbort
@@ -29,7 +28,11 @@ def confirm_destructive(tool_name: str, args: dict) -> dict | None:
     if tool_name == "bash":
         cmd = args.get("command", "")
         if any(p in cmd for p in _DESTRUCTIVE_BASH_PATTERNS):
-            answer = input(f"[hitl] bash: {cmd!r} looks destructive — proceed? [y/N] ").strip().lower()
+            answer = (
+                input(f"[hitl] bash: {cmd!r} looks destructive — proceed? [y/N] ")
+                .strip()
+                .lower()
+            )
             if answer != "y":
                 raise HookAbort(f"User cancelled bash command: {cmd!r}")
     return None

@@ -6,12 +6,14 @@ import sys
 
 def compute_diff(original: str, proposed: str, path: str) -> str:
     """Return a unified diff string between original and proposed content."""
-    return "".join(difflib.unified_diff(
-        original.splitlines(keepends=True),
-        proposed.splitlines(keepends=True),
-        fromfile=f"a/{path}",
-        tofile=f"b/{path}",
-    ))
+    return "".join(
+        difflib.unified_diff(
+            original.splitlines(keepends=True),
+            proposed.splitlines(keepends=True),
+            fromfile=f"a/{path}",
+            tofile=f"b/{path}",
+        )
+    )
 
 
 def colorise(diff: str) -> str:

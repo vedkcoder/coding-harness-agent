@@ -39,10 +39,12 @@ class AgentSSEStream:
     async def generate(self) -> AsyncGenerator[dict, None]:
         """Run the agent in a thread and yield events as SSE data (stub)."""
         import asyncio
+
         loop = asyncio.get_event_loop()
 
         def _run():
             from harness.agent import run
+
             return run(
                 task=self._req.task,
                 provider=self._req.provider,

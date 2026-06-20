@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import sys
 
-from harness.guardrails.base import Guardrail, GuardrailViolation, GuardrailBlocked
+from harness.guardrails.base import Guardrail, GuardrailBlocked
 
 
 class GuardrailEngine:
@@ -19,7 +19,10 @@ class GuardrailEngine:
             if violation:
                 if violation.severity == "block":
                     raise GuardrailBlocked(violation)
-                print(f"\033[33m[guardrail warn] {violation.rule}: {violation.message}\033[0m", file=sys.stderr)
+                print(
+                    f"\033[33m[guardrail warn] {violation.rule}: {violation.message}\033[0m",
+                    file=sys.stderr,
+                )
 
     def run_output(self, tool_name: str, args: dict, result: str) -> str:
         """Run all output checks. Returns (possibly unchanged) result."""
@@ -28,7 +31,10 @@ class GuardrailEngine:
             if violation:
                 if violation.severity == "block":
                     return f"[guardrail blocked] {violation.rule}: {violation.message}"
-                print(f"\033[33m[guardrail warn] {violation.rule}: {violation.message}\033[0m", file=sys.stderr)
+                print(
+                    f"\033[33m[guardrail warn] {violation.rule}: {violation.message}\033[0m",
+                    file=sys.stderr,
+                )
         return result
 
 

@@ -6,6 +6,7 @@ class Chunker:
         """Split text into fixed-size chunks with overlap."""
         try:
             from langchain_text_splitters import RecursiveCharacterTextSplitter
+
             splitter = RecursiveCharacterTextSplitter(
                 chunk_size=chunk_size,
                 chunk_overlap=overlap,
@@ -16,6 +17,6 @@ class Chunker:
             chunks = []
             start = 0
             while start < len(text):
-                chunks.append(text[start:start + chunk_size])
+                chunks.append(text[start : start + chunk_size])
                 start += chunk_size - overlap
             return chunks

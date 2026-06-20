@@ -20,28 +20,70 @@ import sys
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="coding-harness", description="Self-hosted coding agent harness")
+    p = argparse.ArgumentParser(
+        prog="coding-harness", description="Self-hosted coding agent harness"
+    )
     p.add_argument("task", nargs="?", help="Task description (reads stdin if omitted)")
-    p.add_argument("--provider", "-p", default=None, help="Model provider: anthropic|openai|ollama")
+    p.add_argument(
+        "--provider", "-p", default=None, help="Model provider: anthropic|openai|ollama"
+    )
     p.add_argument("--model", "-m", default=None, help="Model name")
-    p.add_argument("--mode", "-M", default="code", choices=["code", "plan"], help="Agent mode")
+    p.add_argument(
+        "--mode", "-M", default="code", choices=["code", "plan"], help="Agent mode"
+    )
     p.add_argument("--prompt", "-P", default=None, help="Prompt template name")
-    p.add_argument("--tools", "-t", default=None, help="Comma-separated tool categories")
-    p.add_argument("--session", "-s", default=None, help="Resume from .jsonl session file")
+    p.add_argument(
+        "--tools", "-t", default=None, help="Comma-separated tool categories"
+    )
+    p.add_argument(
+        "--session", "-s", default=None, help="Resume from .jsonl session file"
+    )
     p.add_argument("--sandbox", action="store_true", help="Enable Docker sandbox")
     p.add_argument("--sandbox-image", default=None, help="Docker image for sandbox")
-    p.add_argument("--hitl", action="store_true", help="Enable HITL review for file writes")
-    p.add_argument("--allow-path", action="append", dest="allow_paths", metavar="PATH",
-                   help="Allowlist path for file tools (repeatable)")
-    p.add_argument("--block-cmd", action="append", dest="block_cmds", metavar="PATTERN",
-                   help="Block bash commands matching pattern (repeatable)")
-    p.add_argument("--no-guardrails", action="store_true", help="Disable all guardrails")
-    p.add_argument("--doc", "-d", action="append", dest="docs", metavar="PATH",
-                   help="Ingest document into context (repeatable)")
-    p.add_argument("--dag", action="store_true", help="Decompose task into parallel DAG of agents")
-    p.add_argument("--dag-file", default=None, help="Load DAG from YAML file (skips LLM decomposition)")
-    p.add_argument("--max-workers", type=int, default=None, help="Max parallel DAG worker agents")
-    p.add_argument("--list-prompts", action="store_true", help="List available prompt templates and exit")
+    p.add_argument(
+        "--hitl", action="store_true", help="Enable HITL review for file writes"
+    )
+    p.add_argument(
+        "--allow-path",
+        action="append",
+        dest="allow_paths",
+        metavar="PATH",
+        help="Allowlist path for file tools (repeatable)",
+    )
+    p.add_argument(
+        "--block-cmd",
+        action="append",
+        dest="block_cmds",
+        metavar="PATTERN",
+        help="Block bash commands matching pattern (repeatable)",
+    )
+    p.add_argument(
+        "--no-guardrails", action="store_true", help="Disable all guardrails"
+    )
+    p.add_argument(
+        "--doc",
+        "-d",
+        action="append",
+        dest="docs",
+        metavar="PATH",
+        help="Ingest document into context (repeatable)",
+    )
+    p.add_argument(
+        "--dag", action="store_true", help="Decompose task into parallel DAG of agents"
+    )
+    p.add_argument(
+        "--dag-file",
+        default=None,
+        help="Load DAG from YAML file (skips LLM decomposition)",
+    )
+    p.add_argument(
+        "--max-workers", type=int, default=None, help="Max parallel DAG worker agents"
+    )
+    p.add_argument(
+        "--list-prompts",
+        action="store_true",
+        help="List available prompt templates and exit",
+    )
     return p
 
 
@@ -51,6 +93,7 @@ def main() -> None:
 
     if args.list_prompts:
         from harness.prompts import repository
+
         print("\n".join(repository.list()))
         return
 
@@ -64,6 +107,7 @@ def main() -> None:
     if not args.no_guardrails:
         from harness.guardrails.engine import guardrails
         from harness.guardrails.builtin import PathAllowlist, CommandBlocklist
+
         if args.allow_paths:
             guardrails.register(PathAllowlist(args.allow_paths))
         if args.block_cmds:
@@ -82,12 +126,16 @@ def main() -> None:
 
     if args.dag:
         from harness.coordinator import run_dag
-        results = run_dag(task, dag_path=args.dag_file, max_parallel_workers=args.max_workers)
+
+        results = run_dag(
+            task, dag_path=args.dag_file, max_parallel_workers=args.max_workers
+        )
         for nid, result in results.items():
             print(f"\n--- [{nid}] ---\n{result}")
         return
 
     from harness.agent import run
+
     run(
         task=task,
         provider=args.provider,

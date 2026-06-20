@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from langchain_core.tools import BaseTool
 
 
@@ -38,7 +38,8 @@ class ToolRegistry:
     def get_tools(self, categories: list[str] | None = None) -> list[BaseTool]:
         """Return enabled tools, optionally filtered to specific categories."""
         return [
-            e.tool for e in self._tools.values()
+            e.tool
+            for e in self._tools.values()
             if e.enabled and (categories is None or e.category in categories)
         ]
 
