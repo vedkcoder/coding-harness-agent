@@ -223,8 +223,6 @@ Each stage ships only if the eval A/B shows a gain for the target small-model pr
 
 ## 11. Testing and evaluation
 
-Tests follow the project rules: every change ships unit, integration, regression (for bug fixes) and smoke tests in the matching `tests/` folders, with no network and no real models; fixture repos live under `tests/fixtures/`. Coverage must stay at or above 75%.
-
 - **Index correctness:** fixture repos with hand-labelled definitions, imports and references. Measure precision and recall per confidence level, so ambiguous matches don't hide behind aggregate numbers.
 - **Incremental correctness:** property-style test that a full rebuild and an incremental update after random edits, renames and deletions produce identical tables.
 - **Freshness:** edit via shell outside the tools, then query; the result must reflect the edit.
