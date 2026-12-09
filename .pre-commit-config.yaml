@@ -3,7 +3,7 @@
 minimum_pre_commit_version: "3.0.0"
 
 # Skip documentation (specs, design docs, PDFs) for every hook.
-exclude: ^docs/
+exclude: ^(docs|reference_docs)/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks

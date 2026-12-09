@@ -34,7 +34,7 @@ coding-harness/
 ```
 
 Full runtime flow and module interaction: [docs/runtime.md](docs/runtime.md)
-Implementation phases and build order: [docs/implementation-order.md](docs/implementation-order.md)
+Implementation phases and build order: [reference_docs/implementation-order.md](reference_docs/implementation-order.md)
 
 ---
 

@@ -11,7 +11,14 @@ The architecture and build order are fixed by the plan. **Do not deviate from it
 - When a deviation is approved, update the plan documents in the same change and say who approved it.
 - Do not "improve" the architecture on the side: no swapping libraries, restructuring packages, renaming public modules or reordering phases as a drive-by.
 
-**Where the plan lives.** The plan documents are `docs/implementation-order.md` (phases and design decisions), `docs/task-breakdown.md` (tasks and merge workflow), `docs/codegraph-design.md` (code index design) and the SRS PDF in `docs/`. The `docs/` folder is git-ignored, so a fresh clone may not have it. If it is missing, ask vedkcoder for it before making architectural decisions, and use the summary below only as a guide, not a substitute.
+**Where the plan lives.** The plan documents are in [`reference_docs/`](reference_docs/):
+
+- `reference_docs/implementation-order.md`: phases and design decisions
+- `reference_docs/task-breakdown.md`: tasks and merge workflow
+- `reference_docs/codegraph-design.md`: code index design
+- `reference_docs/Software Requirements Specification Open-Source Agentic Harness.pdf`: the SRS
+
+Read the relevant document before starting any task. Keep these files in `reference_docs/` and tracked in git. The `docs/` folder is git-ignored scratch space and must not hold plan documents.
 
 ### Summary of the decisions (from the plan)
 
@@ -24,12 +31,12 @@ The architecture and build order are fixed by the plan. **Do not deviate from it
 7. **Event log is the source of truth.** Append-only JSONL; resume, fork, tracing and API streaming derive from it.
 8. **Context handling is deterministic.** Head-and-tail truncation and a structured working-memory artifact; LLM summarization only as an optional last resort.
 9. **Eval-gated.** From Phase 4 onward, a feature must not regress the Phase 3 eval results, and optional extensions must show a gain.
-10. **Codegraph.** SQLite + tree-sitter graph index, staged G0 to G4, as specified in `docs/codegraph-design.md`.
+10. **Codegraph.** SQLite + tree-sitter graph index, staged G0 to G4, as specified in `reference_docs/codegraph-design.md`.
 11. **Phase order.** Phase 0 hygiene, 1 core loop and primitives, 2 profiles and tool-call reliability, 3 evals, 4 event log and context, 5 permissions and escalation, 6 hooks and sub-agents, then extensions. Do not start a later phase's work before its dependencies are merged.
 
 ## 2. Workflow
 
-- Work is done in the tasks listed in `docs/task-breakdown.md`. One task per branch (`task/<ID>-<slug>`, for example `task/P1-03-workspace`) and one pull request into `dev`.
+- Work is done in the tasks listed in `reference_docs/task-breakdown.md`. One task per branch (`task/<ID>-<slug>`, for example `task/P1-03-workspace`) and one pull request into `dev`.
 - Keep each change small and scoped to its task. Do not bundle unrelated fixes; open a separate task instead.
 - Update the task's status marker in the same change.
 - Never push directly to `dev` and never force-push shared branches.

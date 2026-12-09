@@ -31,3 +31,4 @@ logs/
 Thumbs.db
 tests/
 .pre-commit-config.yaml
+reference_docs/
