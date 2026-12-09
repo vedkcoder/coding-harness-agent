@@ -47,6 +47,19 @@ Read the relevant document before starting any task. Keep these files in `refere
 - Never push directly to `dev` and never force-push shared branches.
 - Never skip the pre-commit hooks (`--no-verify`, or `SKIP=` without vedkcoder's say-so). If a hook fails, fix the cause.
 
+### Bugfix branches
+
+Bugs are fixed on their own branches, separate from planned tasks:
+
+- **Name:** `bugfix/<slug>` (for example `bugfix/llm-exceptions-import`). If the bug has an issue number, use `bugfix/<issue>-<slug>`. Branch from the latest `dev` and open a pull request back into `dev`.
+- **One bug per branch and per pull request.** Do not bundle several bugs, and do not mix a bugfix with task work or refactoring.
+- **Reproduce first.** Write a failing regression test in `tests/regression/` that shows the bug before changing any code, then make it pass. The test must fail without the fix and name what broke. Add unit or integration tests too where the fix touches behaviour they cover.
+- **Fix the root cause with the smallest change.** No drive-by cleanups, renames or restructuring. If the real fix needs an architecture change, stop and ask vedkcoder (see section 1).
+- **Clean up the known-defect lists.** If the bug is one of the known-broken modules, remove its entries from the mypy baseline in `pyproject.toml` and from `KNOWN_BROKEN` in `tests/smoke/test_imports.py` in the same pull request.
+- **Keep the docs true.** If the bug was caused by a gap in the plan or created a missing task, record it in `reference_docs/task-breakdown.md`; if the fix changes anything the README states, update the README (see section 2).
+- **Same gates as every change:** pre-commit (ruff, mypy, pytest at 75% coverage or more) passes, no `--no-verify`, no direct pushes to `dev`.
+- **Commit message:** start with `fix:` and say what was broken and why, not only what changed.
+
 ## 3. Tests are mandatory
 
 **Every change that adds or modifies behaviour must come with tests. Claude must always write them without being asked.** A change without tests is incomplete.
