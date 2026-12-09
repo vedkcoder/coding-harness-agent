@@ -1,55 +1,107 @@
 # Coding Harness
 
-A self-hosted coding agent harness powered by LangGraph + LangChain + Claude. Spins up autonomous coding agents that can read, write, and edit code, run shell commands, search the web, introspect codebases via AST, and orchestrate parallel multi-agent DAG workflows — all from a single CLI command or HTTP API call.
+A self-hosted coding agent harness built for **small open-source models** (served locally through any OpenAI-compatible endpoint such as vLLM, llama.cpp, Ollama or LM Studio) with **escalation to SOTA providers** (Anthropic, OpenAI) when a task needs it. The harness does the work that small models are bad at: safe tool execution, bounded context, deterministic verification and loop prevention.
+
+> **Status: early development.** The architecture is planned and the engineering foundation (tests, linting, type checking, CI) is in place, but most modules are still scaffolding that raises `NotImplementedError`. `python main.py "task"` does not run an agent yet. Progress is tracked task by task in [reference_docs/task-breakdown.md](reference_docs/task-breakdown.md).
 
 ---
 
-## Architecture Overview
+## What exists today
+
+| Area | State |
+|---|---|
+| Dev tooling: pytest (unit / integration / regression / smoke), ruff, mypy, pre-commit hooks, CI, 75% coverage gate | Done |
+| LLM factory, settings, custom exceptions (`harness/core/`) | Present, being reworked (some known defects, see `tests/smoke/test_imports.py`) |
+| Tool registry, hook registry, guardrail engine | Implemented and unit-tested |
+| Coordinator settings and DAG node types | Implemented; execution is a stub |
+| Agent loop, file tools, shell execution, sessions, context management, API, sandbox, codegraph | Stubs, planned |
+
+---
+
+## Architecture direction
+
+The plan is binding and lives in [reference_docs/](reference_docs/). The key decisions:
+
+1. **Custom micro-kernel loop**, not LangGraph. The loop is an explicit state machine with budgets and termination statuses.
+2. **Safe by default:** workspace-confined paths, argv-style command execution, risk tiers 0/1/2 with approvals, swappable sandbox backends.
+3. **Small-model reliability:** model profiles, tool-call extraction and repair, constrained decoding where available, loop guard, post-edit verification, pre-assembled context.
+4. **Escalation:** small model by default; planner/executor, `ask_expert` and best-of-N use SOTA models where they pay off, under cost budgets.
+5. **Event log as source of truth:** append-only JSONL; resume, fork and tracing derive from it.
+6. **Everything else is an optional extension** loaded lazily through typed lifecycle hooks: codegraph, docs/RAG, DAG coordinator, caching, MCP, API.
+7. **Eval-gated:** an eval harness measures every capability per model profile before it is kept.
+
+Build order: Phase 0 hygiene, 1 core loop and safe primitives, 2 profiles and tool-call reliability, 3 evals, 4 event log and context, 5 permissions and escalation, 6 hooks and sub-agents, then extensions.
+
+---
+
+## Project layout (current)
 
 ```
 coding-harness/
-├── api/                     # FastAPI HTTP layer + SSE streaming
-├── deploy/                  # Dockerfile, docker-compose, env.example
+├── .github/workflows/ci.yml  # CI: ruff, mypy, pytest with coverage
+├── .pre-commit-config.yaml   # Local commit gates (same checks as CI)
+├── CLAUDE.md                 # Project rules for anyone using Claude here
+├── api/                      # FastAPI HTTP layer (scaffold)
+├── deploy/                   # Dockerfile, docker-compose, env.example
 ├── harness/
-│   ├── agent.py             # LangGraph StateGraph — core agentic loop
-│   ├── config.py            # Model factory (Anthropic / OpenAI / Ollama)
-│   ├── registry.py          # Tool registry — register / enable / disable
-│   ├── persistence.py       # JSONL session log
-│   ├── tracing.py           # Langfuse observability
-│   ├── cache/               # Prompt prefix caching (Anthropic / OpenAI / NoOp)
-│   ├── context/             # Two-stage context compression (masker + summariser)
-│   ├── coordinator/         # DAG multi-agent orchestration (Opus plans, Sonnet works)
-│   ├── codegraph/           # AST-aware code intelligence via ast-grep
-│   ├── docs/                # Document ingestion — full-load or RAG (ChromaDB)
-│   ├── guardrails/          # Input/output safety checks
-│   ├── hitl/                # Human-in-the-loop code review (diff + accept/reject/edit)
-│   ├── hooks/               # Pre/post tool execution hooks
-│   ├── modes/               # Agent modes: code (default) | plan (read-only)
-│   ├── prompts/             # Prompt repository + generator (template library)
-│   ├── sandbox/             # Docker execution isolation
-│   └── tools/               # @tool stubs: filesystem, web, repl, git, agents, memory
-├── sessions/                # JSONL session logs (auto-created)
-├── settings.json            # Coordinator + worker model config
-└── main.py                  # CLI entry point
+│   ├── core/                 # Settings, LLM factory, exceptions, persistence stubs
+│   ├── tools/                # Tool registry + tool stubs
+│   ├── hooks/ guardrails/    # Hook registry, guardrail engine
+│   ├── sandbox/ hitl/        # Execution isolation, human review (stubs)
+│   ├── context/ cache/       # Context management, prompt caching (stubs)
+│   ├── coordinator/          # DAG multi-agent orchestration (stubs)
+│   ├── codegraph/ docs/      # Code index, document ingestion (stubs)
+│   ├── modes/ prompts/       # Agent modes, prompt library (stubs)
+│   └── runtime.py            # Entry point for a run (not implemented)
+├── reference_docs/           # The plan: SRS, implementation order, task breakdown, codegraph design
+├── tests/                    # unit/ integration/ regression/ smoke/
+├── settings.json             # Coordinator + worker model config
+└── main.py                   # CLI entry point
 ```
-
-Full runtime flow and module interaction: [docs/runtime.md](docs/runtime.md)
-Implementation phases and build order: [reference_docs/implementation-order.md](reference_docs/implementation-order.md)
 
 ---
 
-## Quick Start
+## Development
+
+Requires Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-# Install
-pip install -e .
+uv sync                                  # install project + dev tools
+pip install pre-commit && pre-commit install   # once per clone
 
-# Set API key
-export ANTHROPIC_API_KEY=sk-ant-...
-
-# Run a task (default: claude-opus-4-8, code mode)
-python main.py "Create a FastAPI hello-world app with tests"
+uv run pytest                            # full test suite with coverage
+uv run pytest -m smoke                   # fast sanity checks only
+uv run ruff check . && uv run ruff format --check .
+uv run mypy harness api main.py tests
 ```
+
+**Tests.** Every change comes with tests, in the folder for its kind (the folder sets the pytest marker):
+
+| Kind | Folder | Purpose |
+|---|---|---|
+| Unit | `tests/unit/` | One module in isolation, including failure modes |
+| Integration | `tests/integration/` | Several real components together |
+| Regression | `tests/regression/` | Pins a fixed bug so it cannot return |
+| Smoke | `tests/smoke/` | Fast end-to-end sanity checks |
+
+Tests never use the network or real LLM calls.
+
+**Quality gates.** Pre-commit runs ruff (lint and format), mypy, pytest with a minimum of 75% coverage, and basic file checks on every commit. CI runs the same checks on pull requests to `dev`. Do not bypass the hooks.
+
+**Workflow.** One task per branch (`task/<ID>-<slug>`) and one pull request into `dev`. After each task, update the status in [reference_docs/task-breakdown.md](reference_docs/task-breakdown.md). The full rules, including that the architecture plan cannot be changed without the project owner's approval, are in [CLAUDE.md](CLAUDE.md).
+
+---
+
+## Reference documents
+
+- [reference_docs/implementation-order.md](reference_docs/implementation-order.md): phases and design decisions
+- [reference_docs/task-breakdown.md](reference_docs/task-breakdown.md): tasks, dependencies and status
+- [reference_docs/codegraph-design.md](reference_docs/codegraph-design.md): code index design
+- [reference_docs/Software Requirements Specification Open-Source Agentic Harness.pdf](<reference_docs/Software Requirements Specification Open-Source Agentic Harness.pdf>): the SRS
+
+---
+
+> **Planned interface.** Everything below describes the interface of the original scaffold. It is being reworked to match the plan above (see task P6-08) and **is not functional yet**. Treat it as a sketch, not documentation of current behaviour.
 
 ---
 
