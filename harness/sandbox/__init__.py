@@ -3,6 +3,8 @@ from __future__ import annotations
 from harness.sandbox.base import SandboxBase
 from harness.sandbox.docker import DockerSandbox
 
+__all__ = ["DockerSandbox", "Sandbox", "SandboxBase", "get_sandbox"]
+
 _singleton: SandboxBase | None = None
 
 
