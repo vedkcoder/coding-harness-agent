@@ -43,6 +43,7 @@ Read the relevant document before starting any task. Keep these files in `refere
   - Only mark `[x]` after checking the task's "Done when" condition. Do not mark a task done on a guess.
   - Record anything that changed: tasks split or added (with new IDs), corrected dependencies, scope moved to another task, and any approved deviation from the plan.
   - Keep the file consistent with the other plan documents; if a decision changed, update them too (see section 1).
+- **After every task is done, check whether `README.md` needs a change, and update it in the same pull request if so.** It needs a change when the task alters anything the README states: the status banner, the roadmap table, the project layout, the planned or current interface (tools, CLI flags), the development commands, the test or quality-gate rules, or the codegraph stages. Move a roadmap item from Planned to In progress or Done only when its "Done when" condition is verified, and keep the README's claims truthful: never describe a feature as working before it is. If nothing in the README is affected, say so in the pull request description.
 - Never push directly to `dev` and never force-push shared branches.
 - Never skip the pre-commit hooks (`--no-verify`, or `SKIP=` without vedkcoder's say-so). If a hook fails, fix the cause.
 
