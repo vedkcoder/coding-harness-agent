@@ -48,7 +48,13 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q --strict-markers"
+markers = [
+    "unit: isolated tests of one module or function (tests/unit)",
+    "integration: several real components working together (tests/integration)",
+    "regression: pins a bug that was fixed so it cannot return (tests/regression)",
+    "smoke: fast end-to-end sanity checks that the app starts and basics work (tests/smoke)",
+]
 
 [tool.coverage.run]
 source = ["harness", "api"]
