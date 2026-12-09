@@ -2,7 +2,7 @@
 FROM python:3.13-slim AS deps
 WORKDIR /app
 COPY pyproject.toml .
-RUN pip install --no-cache-dir uv && uv sync --no-dev
+RUN pip install --no-cache-dir uv && uv sync --no-dev --extra api --extra sandbox
 
 # Stage 2 — application
 FROM python:3.13-slim AS app
