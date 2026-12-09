@@ -12,11 +12,13 @@ This order is derived from the [SRS](Software%20Requirements%20Specification%20O
 4. **Eval before features.** Nothing beyond Phase 3 is added without a measurable result from the eval harness (Phase 3).
 5. **Event log is the source of truth.** Resume, fork, tracing and API streaming all derive from the append-only JSONL log.
 6. **Everything else is an extension.** Codegraph, RAG, DAG coordinator, caching, API and MCP load lazily and attach through typed lifecycle hooks (REQ-GAP-04/05).
+7. **Quality gates are part of the plan.** Every change passes ruff, mypy and pytest with at least 75% coverage, locally through pre-commit and in CI. Tests come in four kinds (unit, integration, regression, smoke) and are written with every change. The plan itself is binding and changes only with the project owner's approval; the rules are in `CLAUDE.md` and the plan documents live in `reference_docs/`.
 
 ## SRS traceability
 
 | Phase | SRS requirements |
 |---|---|
+| 0 | Engineering baseline (tests, lint, types, CI, rules); no SRS requirement |
 | 1 | CORE-01, 02, 03, 04, 05, 06, 07, 08 |
 | 2 | Model profiles, provider adapters, tool-call reliability (new, small-model specific); GAP-08, GAP-09 |
 | 3 | Eval harness (new) |
@@ -24,6 +26,23 @@ This order is derived from the [SRS](Software%20Requirements%20Specification%20O
 | 5 | GAP-06, 07; escalation routing, `ask_expert`, best-of-N verification (new) |
 | 6 | GAP-04, 05, 10 |
 | 7+ | Optional extensions and trajectory-based distillation, each gated on eval results |
+
+---
+
+## Phase 0 — Project Hygiene (engineering baseline)
+
+**Goal:** a floor to build on: tests, linting, type checking, CI and project rules, so every later phase is checked automatically. Task-level detail and status are in `task-breakdown.md`.
+
+Delivered so far:
+
+- pytest with `pytest-cov` and `pytest-timeout`; tests split into `tests/unit`, `tests/integration`, `tests/regression`, `tests/smoke`, with the folder setting the marker (P0-01).
+- Pre-commit hooks: ruff lint and format, mypy, pytest with a 75% coverage floor, and file hygiene checks. A mypy baseline lists modules with existing errors; it only shrinks.
+- CI workflow running the same gates on pull requests to `dev` (P0-02, workflow written, awaiting its first run).
+- `CLAUDE.md` project rules (plan is binding, tests mandatory, task-breakdown updated after every task) and the plan documents in `reference_docs/`.
+
+Still planned: dependency extras (P0-03), architecture note (P0-04), line-ending policy (P0-05), required status checks and branch protection (P0-06).
+
+**Test:** a fresh clone passes `uv sync`, `pre-commit run --all-files` and `pytest`; a pull request shows the CI checks.
 
 ---
 
@@ -143,7 +162,8 @@ Add one at a time. Keep only what improves eval results for the target profiles.
 ## Dependency Map
 
 ```
-Phase 1  Core loop + safe primitives
+Phase 0  Hygiene: tests, lint, types, CI, rules
+  └── Phase 1  Core loop + safe primitives
   └── Phase 2  Profiles, providers, tool-call repair, loop guard, verification
         └── Phase 3  Eval harness  ← gate for everything below
               ├── Phase 4  Event log, resume/fork, context hygiene
@@ -171,4 +191,9 @@ Limits: open-ended tasks, large unfamiliar codebases and ambiguous requirements 
 - Which small models and sizes are the primary targets (this decides the first profiles and the edit format default).
 - Whether schema-constrained decoding is available on the chosen local server (vLLM and llama.cpp support it; behaviour varies by version).
 - Whether any LangChain provider code is worth keeping once the OpenAI-compatible adapter exists.
+- Known defects in the existing scaffold, found by mypy and the import smoke test. They are not fixed on their own; each is removed by the task that replaces the module, and its entry in the mypy baseline (`pyproject.toml`) and in `tests/smoke/test_imports.py` is deleted at the same time:
+  - `harness/core/llm.py` cannot be imported (`harness.core.exceptions` has no `__init__.py`; reads a `Settings.temperature` field that does not exist): replaced in P2-04.
+  - `harness/core/exception_handler.py` cannot be imported (`logging.Logge` typo) and calls `_unhandled_excpetion`: fixed or replaced in P2-04.
+  - `harness/core/exceptions/llm_exceptions.py` has an implicit-Optional default and an untyped attribute: P2-04.
+  - `api/routes/run.py` imports `resolve_provider_model`, which does not exist in `harness/core/config.py`: rebuilt in EX-06.
 - Existing stubs under `harness/` (context scorer/summariser, hooks, guardrails, cache, coordinator, codegraph, docs, `api/`) are kept in place but remain unimplemented until their phase.
