@@ -10,7 +10,7 @@ wheels/
 .venv
 
 # Documentation
-docs/
+/docs/
 
 # Test / coverage output
 .coverage
