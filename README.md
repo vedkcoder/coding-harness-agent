@@ -179,6 +179,23 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy harness api main.py tests
 ```
 
+**Install options.** The core install is light. Optional capabilities are extras:
+
+| Extra | Adds |
+|---|---|
+| `api` | FastAPI, uvicorn, SSE (HTTP API) |
+| `sandbox` | Docker SDK (Docker sandbox backend) |
+| `docs` | ChromaDB, PDF and Word loaders (document ingestion / RAG) |
+| `web` | Web search |
+| `tracing` | Langfuse |
+| `all` | Everything above |
+
+```bash
+pip install -e .            # core only
+pip install -e ".[api]"     # core + HTTP API
+pip install -e ".[all]"     # everything (uv sync already installs all extras plus dev tools)
+```
+
 **Tests.** Every change comes with tests in the folder for its kind (the folder sets the pytest marker):
 
 | Kind | Folder | Purpose |

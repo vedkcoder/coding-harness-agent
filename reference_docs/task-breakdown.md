@@ -25,7 +25,7 @@ Goal: tests, linting and a decision on the old LangGraph path, so later tasks ha
 
 - [x] **P0-01 — Test tooling.** Add `pytest` (and `pytest-timeout`) as dev dependencies, create `tests/` with a trivial passing test and `conftest.py`, add `[tool.pytest.ini_options]` to `pyproject.toml`. Done when: `pytest` runs green. Deps: none.
 - [~] **P0-02 — CI.** A workflow that runs ruff and pytest on pull requests to `dev`. Done when: a pull request shows both checks. Deps: P0-01.
-- [ ] **P0-03 — Dependency split.** Move heavy and optional dependencies (`chromadb`, `docker`, `fastapi`, `uvicorn`, `sse-starlette`, `duckduckgo-search`, `pypdf`, `python-docx`, `langfuse`) into optional extras; keep the core install light. Done when: `pip install -e .` installs only core dependencies and the extras install works. Deps: none. `parallel`
+- [x] **P0-03 — Dependency split.** Move heavy and optional dependencies (`chromadb`, `docker`, `fastapi`, `uvicorn`, `sse-starlette`, `duckduckgo-search`, `pypdf`, `python-docx`, `langfuse`) into optional extras; keep the core install light. Done when: `pip install -e .` installs only core dependencies and the extras install works. Deps: none. `parallel`
 - [ ] **P0-04 — Package layout note.** Add `docs/architecture.md` describing the new core/extension split and which existing directories are legacy stubs until their phase. Done when: README and `runtime.md` link to it and flag the LangGraph flow as superseded. Deps: none. `parallel`
 
 ---
