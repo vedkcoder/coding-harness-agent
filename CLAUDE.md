@@ -38,7 +38,11 @@ Read the relevant document before starting any task. Keep these files in `refere
 
 - Work is done in the tasks listed in `reference_docs/task-breakdown.md`. One task per branch (`task/<ID>-<slug>`, for example `task/P1-03-workspace`) and one pull request into `dev`.
 - Keep each change small and scoped to its task. Do not bundle unrelated fixes; open a separate task instead.
-- Update the task's status marker in the same change.
+- **After every task is done, update `reference_docs/task-breakdown.md`. A task is not done until this is updated.** In the same pull request as the task:
+  - Set the task's marker to `[x]` (use `[~]` while it is in progress or its "Done when" cannot be verified yet, for example CI that has not run).
+  - Only mark `[x]` after checking the task's "Done when" condition. Do not mark a task done on a guess.
+  - Record anything that changed: tasks split or added (with new IDs), corrected dependencies, scope moved to another task, and any approved deviation from the plan.
+  - Keep the file consistent with the other plan documents; if a decision changed, update them too (see section 1).
 - Never push directly to `dev` and never force-push shared branches.
 - Never skip the pre-commit hooks (`--no-verify`, or `SKIP=` without vedkcoder's say-so). If a hook fails, fix the cause.
 

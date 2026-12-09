@@ -11,7 +11,7 @@ Phases and tasks derived from [implementation-order.md](implementation-order.md)
   2. New code has unit tests; `pytest` passes with no network and no real LLM calls.
   3. Public types and function contracts have docstrings; failure modes are covered by tests.
   4. `dev` still imports and runs (`python main.py --list-prompts` does not crash). Unimplemented stubs elsewhere may still raise `NotImplementedError`.
-  5. This file's status marker for the task is updated in the same pull request.
+  5. This file is updated in the same pull request: the task's status marker, plus any split or added tasks, changed dependencies or approved deviations. A task is not done until this is updated (see `CLAUDE.md`).
 - **Order:** tasks list their dependencies. A task can be merged once its dependencies are in `dev`. Tasks marked `parallel` have no dependency on their neighbours.
 - **Status markers:** `[ ]` not started, `[~]` in progress, `[x]` merged.
 - **Existing code:** the current scaffold (LLM factory, config, exceptions, registries, stubs) stays in place. New engine code goes in new modules; stubs are replaced when their phase arrives, and `harness/runtime.py` is rewired in P1-12.
