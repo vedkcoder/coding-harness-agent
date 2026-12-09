@@ -27,3 +27,20 @@ repos:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]
       - id: ruff-format
+
+  # Type checking and tests run through uv so they use the project environment
+  # (dev group in pyproject.toml). Coverage threshold lives in [tool.coverage.report].
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: uv run mypy harness api main.py tests
+        language: system
+        pass_filenames: false
+        files: ^(.*\.py|pyproject\.toml|uv\.lock)$
+      - id: pytest
+        name: pytest (coverage >= 75%)
+        entry: uv run pytest --cov --cov-report=term-missing:skip-covered
+        language: system
+        pass_filenames: false
+        files: ^(.*\.py|pyproject\.toml|uv\.lock)$

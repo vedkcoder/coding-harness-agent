@@ -38,3 +38,50 @@ packages = ["harness", "api"]
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "mypy>=1.10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["harness", "api"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 75
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    '^\s*\.\.\.$',
+]
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+
+# Baseline: modules with existing type errors that need a decision, not a drive-by fix.
+# New code is fully checked. Remove a module from this list when its errors are fixed.
+#   exception_handler: typo logging.Logge, call to _unhandled_excpetion, untyped attrs
+#   llm_exceptions:    implicit Optional default, untyped attribute
+#   llm:               missing exports from harness.core.exceptions; Settings.temperature
+#   api.routes.run:    imports harness.core.config.resolve_provider_model (does not exist)
+[[tool.mypy.overrides]]
+module = [
+    "harness.core.exception_handler",
+    "harness.core.exceptions.llm_exceptions",
+    "harness.core.llm",
+    "api.routes.run",
+]
+ignore_errors = true
